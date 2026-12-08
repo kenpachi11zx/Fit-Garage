@@ -1,0 +1,8 @@
+{
+  "name": "Fit Garage",
+  "description": "Complete Gym Management System for Fit Garage featuring a public website, Member dashboard, and Admin operations console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    background-color: #101314;
+    color: #f2f2ec;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Fit Garage Graphite + Electric Lime Surface & Motion Utilities */
+@keyframes fg-ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(2.5%, -3%, 0) scale(1.06);
+    opacity: 0.7;
+  }
+}
+
+@keyframes fg-ambient-drift-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.03);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(-3%, 2.5%, 0) scale(0.97);
+    opacity: 0.55;
+  }
+}
+
+.fg-ambient-orb-primary {
+  background: radial-gradient(
+    circle at center,
+    rgba(199, 243, 107, 0.12) 0%,
+    rgba(199, 243, 107, 0.04) 44%,
+    transparent 74%
+  );
+  animation: fg-ambient-drift 15s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.fg-ambient-orb-ember {
+  background: radial-gradient(
+    circle at center,
+    rgba(242, 242, 236, 0.05) 0%,
+    rgba(199, 243, 107, 0.03) 45%,
+    transparent 75%
+  );
+  animation: fg-ambient-drift-reverse 19s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.fg-gradient-text {
+  background: linear-gradient(180deg, #f2f2ec 0%, #d2d7d2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.fg-crimson-gradient {
+  background: #c7f36b;
+  color: #101314;
+}
+
+.fg-crimson-gradient-hover {
+  position: relative;
+  overflow: hidden;
+  background: #c7f36b;
+  color: #101314;
+  box-shadow: 0 10px 28px -12px rgba(199, 243, 107, 0.4);
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fg-crimson-gradient-hover:hover {
+  background: #d5f883;
+  box-shadow: 0 12px 32px -10px rgba(199, 243, 107, 0.5);
+}
+
+.fg-crimson-gradient-hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.fg-crimson-gradient-hover:hover::after {
+  transform: translateX(120%);
+}
+
+.fg-mesh-grid {
+  background-image:
+    linear-gradient(to right, rgba(242, 242, 236, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 242, 236, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+}
+
+.fg-surface-featured {
+  background: linear-gradient(
+    165deg,
+    rgba(30, 36, 38, 0.98) 0%,
+    rgba(23, 28, 30, 0.99) 55%,
+    rgba(19, 23, 25, 1) 100%
+  );
+  box-shadow:
+    0 0 0 1px rgba(199, 243, 107, 0.24),
+    0 20px 44px -26px rgba(0, 0, 0, 0.75);
+}
+
+.fg-surface-card {
+  background: #191e20;
+}
+
+.fg-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+}
+
+.fg-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(199, 243, 107, 0.07),
+    rgba(242, 242, 236, 0.025) 35%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fg-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.fg-spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Custom subtle scrollbars for graphite surfaces */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #101314;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b3235;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c7f36b;
+}
+
+/* Smooth form focus & interaction micro-polish */
+input,
+select,
+textarea {
+  transition:
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: #c7f36b;
+  box-shadow: 0 0 0 3px rgba(199, 243, 107, 0.16);
+}
+
+@keyframes fg-ripple-wave {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.fg-ripple-circle {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.38) 0%, rgba(199, 243, 107, 0.16) 65%, transparent 100%);
+  pointer-events: none;
+  animation: fg-ripple-wave 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fg-scroll-bead {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(220%);
+    opacity: 0;
+  }
+}
+
+.fg-scroll-bead {
+  animation: fg-scroll-bead 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fg-ambient-orb-primary,
+  .fg-ambient-orb-ember,
+  .fg-scroll-bead {
+    animation: none;
+  }
+  .fg-crimson-gradient-hover::after {
+    transition: none;
+  }
+  .fg-ripple-circle {
+    display: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +31,8 @@ function initializeSchema(db: DatabaseSync): void {
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL CHECK (role IN ('Admin', 'Member')),
       full_name TEXT NOT NULL,
+      email_verified INTEGER NOT NULL DEFAULT 0,
+      email_verified_at TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -44,7 +47,8 @@ function initializeSchema(db: DatabaseSync): void {
       address TEXT NOT NULL DEFAULT '',
       photo_url TEXT NOT NULL DEFAULT '',
       emergency_contact TEXT NOT NULL DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Suspended', 'Inactive')),
+      account_type TEXT NOT NULL DEFAULT 'online' CHECK (account_type IN ('online', 'offline')),
+      status TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Pending Activation', 'Suspended', 'Inactive', 'Offline')),
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -222,9 +226,83 @@ function initializeSchema(db: DatabaseSync): void {
       used_at TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS member_invites (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      member_id INTEGER NOT NULL REFERENCES member_profiles(id) ON DELETE CASCADE,
+      invite_code TEXT NOT NULL UNIQUE,
+      status TEXT NOT NULL DEFAULT 'Unused' CHECK (status IN ('Unused', 'Used', 'Revoked')),
+      expires_at TEXT NOT NULL,
+      used_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS email_verification_codes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      email TEXT NOT NULL,
+      code_hash TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      expires_at TEXT NOT NULL,
+      verified_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
+  // Safe table migration to allow 'Pending Activation', 'Offline', and account_type on member_profiles
+  const mpTable = db
+    .prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'member_profiles'`)
+    .get() as { sql: string } | undefined;
+  const mpCols = db.prepare('PRAGMA table_info(member_profiles)').all() as Array<{ name: string }>;
+  const hasAccountType = mpCols.some((c) => c.name === 'account_type');
+  if (
+    mpTable &&
+    (!mpTable.sql.includes("'Pending Activation'") ||
+      !mpTable.sql.includes("'Offline'") ||
+      !hasAccountType)
+  ) {
+    db.exec('PRAGMA foreign_keys = OFF;');
+    db.exec(`
+      BEGIN TRANSACTION;
+      CREATE TABLE member_profiles_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+        member_code TEXT NOT NULL UNIQUE,
+        phone TEXT NOT NULL DEFAULT '',
+        date_of_birth TEXT NOT NULL DEFAULT '',
+        gender TEXT NOT NULL DEFAULT 'Prefer not to say',
+        address TEXT NOT NULL DEFAULT '',
+        photo_url TEXT NOT NULL DEFAULT '',
+        emergency_contact TEXT NOT NULL DEFAULT '',
+        account_type TEXT NOT NULL DEFAULT 'online' CHECK (account_type IN ('online', 'offline')),
+        status TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Pending Activation', 'Suspended', 'Inactive', 'Offline')),
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      INSERT INTO member_profiles_new (
+        id, user_id, member_code, phone, date_of_birth, gender, address, photo_url, emergency_contact, account_type, status, created_at, updated_at
+      )
+      SELECT id, user_id, member_code, phone, date_of_birth, gender, address, photo_url, emergency_contact,
+             ${hasAccountType ? 'account_type' : "'online'"},
+             status, created_at, updated_at
+      FROM member_profiles;
+      DROP TABLE member_profiles;
+      ALTER TABLE member_profiles_new RENAME TO member_profiles;
+      COMMIT;
+    `);
+    db.exec('PRAGMA foreign_keys = ON;');
+  }
+
   // Safe column migration for existing Fit Garage SQLite databases
+  const userCols = db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
+  const userColNames = new Set(userCols.map((c) => c.name));
+  if (!userColNames.has('email_verified')) {
+    db.exec(`ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0`);
+  }
+  if (!userColNames.has('email_verified_at')) {
+    db.exec(`ALTER TABLE users ADD COLUMN email_verified_at TEXT`);
+  }
+
   const testimonialCols = db.prepare('PRAGMA table_info(testimonials)').all() as Array<{
     name: string;
   }>;
@@ -235,6 +313,23 @@ function initializeSchema(db: DatabaseSync): void {
   if (!colNames.has('after_image_url')) {
     db.exec(`ALTER TABLE testimonials ADD COLUMN after_image_url TEXT NOT NULL DEFAULT ''`);
   }
+}
+
+const INVITE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+export function generateUniqueInviteCode(db: DatabaseSync): string {
+  const existsStmt = db.prepare('SELECT id FROM member_invites WHERE invite_code = ?');
+  for (let attempt = 0; attempt < 25; attempt++) {
+    let suffix = '';
+    for (let i = 0; i < 6; i++) {
+      suffix += INVITE_ALPHABET[crypto.randomInt(0, INVITE_ALPHABET.length)];
+    }
+    const candidate = `FG-${suffix}`;
+    if (!existsStmt.get(candidate)) {
+      return candidate;
+    }
+  }
+  return `FG-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
 export function syncExpiredSubscriptions(db: DatabaseSync): void {

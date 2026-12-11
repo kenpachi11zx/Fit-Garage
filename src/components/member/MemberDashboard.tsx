@@ -29,6 +29,7 @@ import {
 import { useToast } from '../ToastContext.tsx';
 import { Modal } from '../ui/Modal.tsx';
 import { ReceiptModal } from '../ui/ReceiptModal.tsx';
+import { GymLogo } from '../ui/GymLogo.tsx';
 import {
   AnimatedNumber,
   FG_EASE,
@@ -276,11 +277,12 @@ export function MemberDashboard({
   const curSub = dash?.currentSubscription;
 
   return (
-    <div className="min-h-screen bg-[#101314] text-[#F2F2EC] flex">
+    <div className="min-h-screen bg-[#090909] text-[#F5F5F5] flex overflow-x-clip">
       {/* Sidebar */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-[#151A1C] border-r border-[#2A3134]">
-        <div className="h-16 px-6 flex items-center border-b border-[#2A3134]">
-          <span className="font-display text-2xl font-bold uppercase tracking-wider text-[#F2F2EC]">
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-[#111111] border-r border-[#292929]">
+        <div className="h-16 px-6 flex items-center gap-2.5 border-b border-[#292929]">
+          <GymLogo size="md" />
+          <span className="font-display text-2xl font-bold uppercase tracking-wider text-[#F5F5F5]">
             Fit Garage
           </span>
         </div>
@@ -295,7 +297,7 @@ export function MemberDashboard({
                 type="button"
                 onClick={() => setTab(item.id)}
                 className={`relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                  active ? 'text-[#101314]' : 'text-[#9DA5A8] hover:text-[#F2F2EC] hover:bg-[#191E20]'
+                  active ? 'text-[#F5F5F5]' : 'text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#171719]'
                 }`}
               >
                 {active && (
@@ -312,15 +314,15 @@ export function MemberDashboard({
           })}
         </nav>
 
-        <div className="p-4 border-t border-[#2A3134] space-y-2">
+        <div className="p-4 border-t border-[#292929] space-y-2">
           <div className="px-3 py-2">
-            <div className="text-sm font-medium text-[#F2F2EC] truncate">{user.fullName}</div>
-            <div className="text-xs text-[#9DA5A8] font-mono">{user.memberCode}</div>
+            <div className="text-sm font-medium text-[#F5F5F5] truncate">{user.fullName}</div>
+            <div className="text-xs text-[#A1A1AA] font-mono">{user.memberCode}</div>
           </div>
           <button
             type="button"
             onClick={onOpenPublicSite}
-            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#C4CBC9] hover:text-[#F2F2EC] rounded-lg hover:bg-[#191E20] cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#D4D4D8] hover:text-[#F5F5F5] rounded-lg hover:bg-[#171719] cursor-pointer"
           >
             <ExternalLink className="w-4 h-4" />
             Public Website
@@ -328,7 +330,7 @@ export function MemberDashboard({
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#C4CBC9] hover:text-red-400 rounded-lg hover:bg-[#191E20] cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#D4D4D8] hover:text-red-400 rounded-lg hover:bg-[#171719] cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             Sign Out
@@ -347,25 +349,29 @@ export function MemberDashboard({
             className="fixed inset-0 z-50 lg:hidden flex"
           >
             <motion.div
-              initial={prefersReduced ? false : { x: -264 }}
+              initial={prefersReduced ? false : { x: -280 }}
               animate={{ x: 0 }}
-              exit={{ x: -264 }}
+              exit={{ x: -280 }}
               transition={{ duration: 0.24, ease: FG_EASE }}
-              className="w-64 bg-[#151A1C] border-r border-[#2A3134] flex flex-col"
+              className="w-[280px] max-w-[85vw] bg-[#111111] border-r border-[#292929] flex flex-col"
             >
-              <div className="h-16 px-5 flex items-center justify-between border-b border-[#2A3134]">
-                <span className="font-display text-2xl font-bold uppercase tracking-wider text-[#F2F2EC]">
-                  Fit Garage
-                </span>
+              <div className="h-16 px-4 flex items-center justify-between border-b border-[#292929] shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <GymLogo size="md" />
+                  <span className="font-display text-2xl font-bold uppercase tracking-wider text-[#F5F5F5]">
+                    Fit Garage
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setSidebarOpen(false)}
-                  className="p-2 text-[#9DA5A8] hover:text-[#F2F2EC] cursor-pointer"
+                  aria-label="Close navigation menu"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#A1A1AA] hover:text-[#F5F5F5] rounded-lg cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <nav className="flex-1 p-4 space-y-1">
+              <nav className="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
                   const active = tab === item.id;
@@ -377,21 +383,36 @@ export function MemberDashboard({
                         setTab(item.id);
                         setSidebarOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold ${
-                        active ? 'fg-crimson-gradient' : 'text-[#9DA5A8] hover:text-[#F2F2EC]'
+                      className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                        active ? 'fg-crimson-gradient text-[#F5F5F5]' : 'text-[#A1A1AA] hover:text-[#F5F5F5] hover:bg-[#171719]'
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
+                      <Icon className="w-4 h-4 shrink-0" />
                       <span>{item.label}</span>
                     </button>
                   );
                 })}
               </nav>
-              <div className="p-4 border-t border-[#2A3134] space-y-2">
+              <div className="p-4 border-t border-[#292929] space-y-1.5 shrink-0">
+                <div className="px-3 py-1.5 mb-1">
+                  <div className="text-sm font-medium text-[#F5F5F5] truncate">{user.fullName}</div>
+                  <div className="text-xs text-[#A1A1AA] font-mono">{user.memberCode}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSidebarOpen(false);
+                    onOpenPublicSite();
+                  }}
+                  className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#D4D4D8] hover:text-[#F5F5F5] rounded-lg hover:bg-[#171719] cursor-pointer"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Public Website
+                </button>
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 cursor-pointer"
+                  className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-red-400 rounded-lg hover:bg-[#171719] cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   Sign Out
@@ -405,35 +426,36 @@ export function MemberDashboard({
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 px-6 bg-[#101314] border-b border-[#2A3134] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 bg-[#090909]/90 backdrop-blur-md border-b border-[#292929] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden p-2 text-[#C4CBC9] hover:text-[#F2F2EC] rounded-lg hover:bg-[#191E20]"
+              className="lg:hidden min-w-[44px] min-h-[44px] -ml-2 inline-flex items-center justify-center text-[#D4D4D8] hover:text-[#F5F5F5] rounded-lg hover:bg-[#171719] shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="text-sm text-[#9DA5A8]">
-              <span>Member Portal</span>
-              <span className="mx-2">/</span>
-              <span className="text-[#F2F2EC] font-semibold">{activeLabel}</span>
+            <div className="text-xs sm:text-sm text-[#A1A1AA] truncate">
+              <span className="hidden xs:inline">Member Portal</span>
+              <span className="hidden xs:inline mx-2">/</span>
+              <span className="text-[#F5F5F5] font-semibold">{activeLabel}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={onOpenPublicSite}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#D6DCD9] bg-[#191E20] border border-[#2A3134] rounded-lg hover:text-[#F2F2EC] cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-3 sm:px-3.5 py-1.5 text-xs font-medium text-[#D4D4D8] bg-[#171719] border border-[#292929] rounded-lg hover:text-[#F5F5F5] cursor-pointer shrink-0"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            Public Website
+            <span className="sm:hidden">Site</span>
+            <span className="hidden sm:inline">Public Website</span>
           </button>
         </header>
 
-        <main className="flex-1 p-6 max-w-[1280px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 max-w-[1280px] w-full mx-auto">
           {loading ? (
-            <div className="text-sm text-[#9DA5A8] py-12">Loading your portal...</div>
+            <div className="text-sm text-[#A1A1AA] py-12">Loading your portal...</div>
           ) : (
             <AnimatePresence mode="wait">
               <motion.div
@@ -446,25 +468,25 @@ export function MemberDashboard({
                 {/* OVERVIEW TAB */}
                 {tab === 'overview' && dash && (
                   <div className="space-y-6">
-                    <div className="relative overflow-hidden p-6 bg-[#191E20] border border-[#2A3134] rounded-xl flex flex-wrap items-center justify-between gap-4">
+                    <div className="relative overflow-hidden p-4 sm:p-6 bg-[#171719] border border-[#292929] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div
                         aria-hidden="true"
-                        className="h-[2px] absolute inset-x-0 top-0 bg-gradient-to-r from-[#C7F36B]/85 via-[#C7F36B]/40 to-transparent"
+                        className="h-[2px] absolute inset-x-0 top-0 bg-gradient-to-r from-[#E50914]/85 via-[#E50914]/40 to-transparent"
                       />
-                      <div>
-                        <h1 className="font-display text-3xl font-bold uppercase text-[#F2F2EC]">
-                          Welcome back, <span className="text-[#C7F36B]">{dash.profile.full_name}</span>
+                      <div className="min-w-0">
+                        <h1 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#F5F5F5]">
+                          Welcome back, <span className="text-[#E50914]">{dash.profile.full_name}</span>
                         </h1>
-                        <p className="text-sm text-[#9DA5A8] mt-1">
-                          Member ID <span className="font-mono text-[#F2F2EC]">{dash.profile.member_code}</span> · Account Status:{' '}
-                          <span className="text-[#F2F2EC] font-medium">{dash.profile.status}</span>
+                        <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
+                          Member ID <span className="font-mono text-[#F5F5F5]">{dash.profile.member_code}</span> · Account Status:{' '}
+                          <span className="text-[#F5F5F5] font-medium">{dash.profile.status}</span>
                         </p>
                       </div>
                       {(!curSub || curSub.status !== 'Active') && (
                         <RippleButton
                           type="button"
                           onClick={() => setTab('membership')}
-                          className="fg-crimson-gradient-hover px-4 py-2 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer"
+                          className="fg-crimson-gradient-hover w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer inline-flex items-center justify-center shrink-0"
                         >
                           Activate Membership
                         </RippleButton>
@@ -526,7 +548,7 @@ export function MemberDashboard({
                             <button
                               type="button"
                               onClick={() => setTab('membership')}
-                              className="text-xs text-[#C7F36B] hover:underline mt-1 cursor-pointer"
+                              className="text-xs text-[#E50914] hover:underline mt-1 cursor-pointer"
                             >
                               Gym Area Access · Explore PT Plans
                             </button>
@@ -543,7 +565,7 @@ export function MemberDashboard({
                           <button
                             type="button"
                             onClick={() => setTab('workouts')}
-                            className="text-xs text-[#C7F36B] hover:underline mt-1 cursor-pointer"
+                            className="text-xs text-[#E50914] hover:underline mt-1 cursor-pointer"
                           >
                             View Weekly Split
                           </button>
@@ -553,8 +575,8 @@ export function MemberDashboard({
 
                   {/* Recent Attendance & Recent Payments */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden">
-                      <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+                    <div className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden">
+                      <div className="px-4 sm:px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
                         <h2 className="font-display text-xl font-bold text-white">
                           Recent Attendance
                         </h2>
@@ -562,7 +584,7 @@ export function MemberDashboard({
                       </div>
                       <div className="divide-y divide-zinc-800/70">
                         {dash.recentAttendance.length === 0 ? (
-                          <p className="p-6 text-sm text-zinc-400">
+                          <p className="p-4 sm:p-6 text-sm text-zinc-400">
                             No check-ins recorded yet. Check in at reception when you arrive.
                           </p>
                         ) : (
@@ -576,15 +598,15 @@ export function MemberDashboard({
                                 delay: Math.min(idx * 0.035, 0.24),
                                 ease: FG_EASE,
                               }}
-                              className="px-6 py-3.5 flex items-center justify-between text-sm hover:bg-zinc-900/40 transition-colors"
+                              className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-sm hover:bg-zinc-900/40 transition-colors"
                             >
-                              <div>
+                              <div className="min-w-0">
                                 <div className="font-mono text-white tabular-nums">
                                   {formatShortDate(a.attendance_date)}
                                 </div>
-                                <div className="text-xs text-zinc-400">{a.notes || 'Gym session'}</div>
+                                <div className="text-xs text-zinc-400 truncate">{a.notes || 'Gym session'}</div>
                               </div>
-                              <div className="text-right font-mono text-xs text-zinc-300 tabular-nums">
+                              <div className="sm:text-right font-mono text-xs text-zinc-300 tabular-nums">
                                 <div>In: {formatDateTime(a.check_in_at)}</div>
                                 <div>
                                   {a.check_out_at
@@ -598,22 +620,22 @@ export function MemberDashboard({
                       </div>
                     </div>
 
-                    <div className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden">
-                      <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+                    <div className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden">
+                      <div className="px-4 sm:px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
                         <h2 className="font-display text-xl font-bold text-white">
                           Recent Payments
                         </h2>
                         <button
                           type="button"
                           onClick={() => setTab('payments')}
-                          className="text-xs text-[#C7F36B] hover:underline cursor-pointer"
+                          className="text-xs text-[#E50914] hover:underline cursor-pointer min-h-[36px] inline-flex items-center"
                         >
                           All Payments
                         </button>
                       </div>
                       <div className="divide-y divide-zinc-800/70">
                         {dash.recentPayments.length === 0 ? (
-                          <p className="p-6 text-sm text-zinc-400">No payments recorded yet.</p>
+                          <p className="p-4 sm:p-6 text-sm text-zinc-400">No payments recorded yet.</p>
                         ) : (
                           dash.recentPayments.map((p: PaymentRecord, idx: number) => (
                             <motion.div
@@ -625,24 +647,24 @@ export function MemberDashboard({
                                 delay: Math.min(idx * 0.035, 0.24),
                                 ease: FG_EASE,
                               }}
-                              className="px-6 py-3.5 flex items-center justify-between text-sm hover:bg-zinc-900/40 transition-colors"
+                              className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-sm hover:bg-zinc-900/40 transition-colors"
                             >
-                              <div>
-                                <div className="font-medium text-white">
+                              <div className="min-w-0">
+                                <div className="font-medium text-white truncate">
                                   {p.plan_name || 'Gym Payment'}
                                 </div>
                                 <div className="text-xs text-zinc-400 font-mono">
                                   {p.method} · {p.status} · {formatShortDate(p.paid_at.slice(0, 10))}
                                 </div>
                               </div>
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
                                 <span className="font-mono font-semibold text-white tabular-nums">
                                   {formatCurrency(p.amount, currency)}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => setReceiptPaymentId(p.id)}
-                                  className="text-xs text-[#C7F36B] hover:underline cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#E50914] bg-[#E50914]/10 border border-[#E50914]/25 rounded-md hover:bg-[#E50914]/20 cursor-pointer"
                                 >
                                   Receipt
                                 </button>
@@ -658,13 +680,13 @@ export function MemberDashboard({
 
               {/* MY MEMBERSHIP TAB */}
               {tab === 'membership' && membershipData && (
-                <div className="space-y-8">
-                  <div className="p-6 bg-[#191E20] border border-[#2A3134] rounded-xl">
+                <div className="space-y-6 sm:space-y-8">
+                  <div className="p-4 sm:p-6 bg-[#171719] border border-[#292929] rounded-xl">
                     <h2 className="font-display text-2xl font-bold text-white mb-4">
                       Current Membership
                     </h2>
                     {membershipData.currentSubscription ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-sm">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                         <div>
                           <div className="text-xs text-zinc-400">Plan</div>
                           <div className="text-base font-semibold text-white mt-1">
@@ -703,16 +725,16 @@ export function MemberDashboard({
                     <h2 className="font-display text-2xl font-bold text-white mb-4">
                       Renew or Upgrade Membership
                     </h2>
-                    <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6" stagger={0.05}>
+                    <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6" stagger={0.05}>
                       {membershipData.availablePlans.map((plan) => (
                         <StaggerItem key={plan.id} className="flex">
-                          <SpotlightCard className="w-full p-6 border border-zinc-800 hover:border-zinc-700 rounded-xl flex flex-col justify-between transition-colors">
+                          <SpotlightCard className="w-full p-5 sm:p-6 border border-zinc-800 hover:border-zinc-700 rounded-xl flex flex-col justify-between transition-colors">
                             <div>
-                              <div className="flex items-baseline justify-between">
+                              <div className="flex items-baseline justify-between gap-2">
                                 <h3 className="font-display text-2xl font-bold text-white">
                                   {plan.name}
                                 </h3>
-                                <span className="font-mono text-xs text-zinc-400">
+                                <span className="font-mono text-xs text-zinc-400 shrink-0">
                                   {plan.duration_days} Days
                                 </span>
                               </div>
@@ -723,7 +745,7 @@ export function MemberDashboard({
                               <ul className="mt-4 space-y-2 text-sm text-zinc-300">
                                 {plan.features.map((f) => (
                                   <li key={f} className="flex items-start gap-2">
-                                    <CheckCircle2 className="w-4 h-4 text-[#C7F36B] shrink-0 mt-0.5" />
+                                    <CheckCircle2 className="w-4 h-4 text-[#E50914] shrink-0 mt-0.5" />
                                     <span>{f}</span>
                                   </li>
                                 ))}
@@ -735,7 +757,7 @@ export function MemberDashboard({
                                 setRenewPlan(plan);
                                 setPendingOrder(null);
                               }}
-                              className="fg-crimson-gradient-hover mt-6 w-full py-2.5 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer"
+                              className="fg-crimson-gradient-hover mt-6 w-full min-h-[44px] py-2.5 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer"
                             >
                               Select {plan.name}
                             </RippleButton>
@@ -746,46 +768,92 @@ export function MemberDashboard({
                   </div>
 
                   {/* Membership History */}
-                  <div className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden">
-                    <div className="px-6 py-4 border-b border-zinc-800">
+                  <div className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden">
+                    <div className="px-4 sm:px-6 py-4 border-b border-zinc-800">
                       <h2 className="font-display text-xl font-bold text-white">
                         Membership History
                       </h2>
                     </div>
-                    <table className="w-full text-sm text-left">
-                      <thead className="text-xs text-zinc-400 border-b border-zinc-800">
-                        <tr>
-                          <th className="py-3 px-4">Plan</th>
-                          <th className="py-3 px-4">Start Date</th>
-                          <th className="py-3 px-4">Expiry Date</th>
-                          <th className="py-3 px-4">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-800/70">
-                        {membershipData.history.length === 0 ? (
-                          <tr>
-                            <td colSpan={4} className="py-6 px-4 text-center text-zinc-400">
-                              No membership history.
-                            </td>
-                          </tr>
-                        ) : (
-                          membershipData.history.map((h) => (
-                            <tr key={h.id}>
-                              <td className="py-3 px-4 font-medium text-white">{h.plan_name}</td>
-                              <td className="py-3 px-4 font-mono text-xs text-zinc-300 tabular-nums">
-                                {formatShortDate(h.start_date)}
-                              </td>
-                              <td className="py-3 px-4 font-mono text-xs text-zinc-300 tabular-nums">
-                                {formatShortDate(h.expiry_date)}
-                              </td>
-                              <td className="py-3 px-4 text-xs font-semibold text-zinc-200">
+
+                    {/* Mobile Cards */}
+                    <div className="md:hidden divide-y divide-zinc-800/70">
+                      {membershipData.history.length === 0 ? (
+                        <div className="p-6 text-center text-sm text-zinc-400">
+                          No membership history.
+                        </div>
+                      ) : (
+                        membershipData.history.map((h) => (
+                          <div key={h.id} className="p-4 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-medium text-white text-sm">{h.plan_name}</span>
+                              <span
+                                className={`px-2 py-0.5 text-[11px] font-semibold rounded border ${
+                                  h.status === 'Active'
+                                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                                    : h.status === 'Expired'
+                                    ? 'bg-red-500/15 text-red-300 border-red-500/30'
+                                    : 'bg-zinc-800 text-zinc-200 border-zinc-700'
+                                }`}
+                              >
                                 {h.status}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 text-xs text-zinc-400">
+                              <div>
+                                <span className="block text-[11px] text-zinc-500">Start Date</span>
+                                <span className="font-mono text-zinc-300 tabular-nums">
+                                  {formatShortDate(h.start_date)}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="block text-[11px] text-zinc-500">Expiry Date</span>
+                                <span className="font-mono text-zinc-300 tabular-nums">
+                                  {formatShortDate(h.expiry_date)}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-zinc-400 border-b border-zinc-800">
+                          <tr>
+                            <th className="py-3 px-4">Plan</th>
+                            <th className="py-3 px-4">Start Date</th>
+                            <th className="py-3 px-4">Expiry Date</th>
+                            <th className="py-3 px-4">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800/70">
+                          {membershipData.history.length === 0 ? (
+                            <tr>
+                              <td colSpan={4} className="py-6 px-4 text-center text-zinc-400">
+                                No membership history.
                               </td>
                             </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
+                          ) : (
+                            membershipData.history.map((h) => (
+                              <tr key={h.id}>
+                                <td className="py-3 px-4 font-medium text-white">{h.plan_name}</td>
+                                <td className="py-3 px-4 font-mono text-xs text-zinc-300 tabular-nums">
+                                  {formatShortDate(h.start_date)}
+                                </td>
+                                <td className="py-3 px-4 font-mono text-xs text-zinc-300 tabular-nums">
+                                  {formatShortDate(h.expiry_date)}
+                                </td>
+                                <td className="py-3 px-4 text-xs font-semibold text-zinc-200">
+                                  {h.status}
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
               )}
@@ -794,18 +862,18 @@ export function MemberDashboard({
               {tab === 'workouts' && (
                 <div className="space-y-6">
                   {groupedWorkouts.length === 0 ? (
-                    <div className="p-8 bg-[#191E20] border border-[#2A3134] rounded-xl text-center text-sm text-zinc-400">
+                    <div className="p-6 sm:p-8 bg-[#171719] border border-[#292929] rounded-xl text-center text-sm text-zinc-400">
                       No workout plan has been assigned yet. Contact your assigned Fit Garage trainer.
                     </div>
                   ) : (
                     groupedWorkouts.map((wp) => (
                       <div
                         key={wp.id}
-                        className="bg-[#191E20] border border-[#2A3134] rounded-xl p-6 space-y-6"
+                        className="bg-[#171719] border border-[#292929] rounded-xl p-4 sm:p-6 space-y-6"
                       >
                         <div className="border-b border-zinc-800 pb-4">
-                          <h2 className="font-display text-3xl font-bold text-white">{wp.title}</h2>
-                          <p className="text-sm text-zinc-400 mt-1">
+                          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">{wp.title}</h2>
+                          <p className="text-xs sm:text-sm text-zinc-400 mt-1">
                             {wp.goal} · {wp.difficulty} · {wp.duration_weeks} Weeks
                           </p>
                           <p className="text-sm text-zinc-300 mt-3">{wp.description}</p>
@@ -814,48 +882,87 @@ export function MemberDashboard({
                         <div className="space-y-6">
                           {Object.entries(wp.byDay).map(([day, list]) => (
                             <div key={day}>
-                              <h3 className="font-display text-xl font-bold text-[#C7F36B] mb-3">
+                              <h3 className="font-display text-xl font-bold text-[#E50914] mb-3">
                                 {day}
                               </h3>
                               <div className="border border-zinc-800 rounded-lg overflow-hidden">
-                                <table className="w-full text-sm text-left">
-                                  <thead className="text-xs text-zinc-400 bg-zinc-900/60">
-                                    <tr>
-                                      <th className="py-2.5 px-4">Exercise</th>
-                                      <th className="py-2.5 px-4">Sets × Reps</th>
-                                      <th className="py-2.5 px-4">Rest</th>
-                                      <th className="py-2.5 px-4">Instructions</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody className="divide-y divide-zinc-800/70">
-                                    {list.map((ex, idx) => (
-                                      <tr key={idx}>
-                                        <td className="py-3 px-4">
-                                          <div className="font-medium text-white">
+                                {/* Mobile Exercise Cards */}
+                                <div className="md:hidden divide-y divide-zinc-800/70">
+                                  {list.map((ex, idx) => (
+                                    <div key={idx} className="p-3.5 space-y-2">
+                                      <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                          <div className="font-medium text-white text-sm">
                                             {ex.exercise_name}
                                           </div>
                                           <div className="text-xs text-zinc-400">
                                             {ex.muscle_group} · {ex.equipment}
                                           </div>
-                                        </td>
-                                        <td className="py-3 px-4 font-mono text-zinc-200 tabular-nums">
-                                          {ex.sets} × {ex.reps}
-                                        </td>
-                                        <td className="py-3 px-4 font-mono text-xs text-zinc-400 tabular-nums">
-                                          {ex.rest_seconds}s
-                                        </td>
-                                        <td className="py-3 px-4 text-xs text-zinc-300 max-w-md">
+                                        </div>
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                          <span className="px-2 py-0.5 text-xs font-mono text-zinc-200 bg-zinc-900 border border-zinc-700 rounded tabular-nums">
+                                            {ex.sets} × {ex.reps}
+                                          </span>
+                                          <span className="px-2 py-0.5 text-[11px] font-mono text-zinc-400 bg-zinc-900/60 border border-zinc-800 rounded tabular-nums">
+                                            {ex.rest_seconds}s
+                                          </span>
+                                        </div>
+                                      </div>
+                                      {ex.instructions && (
+                                        <p className="text-xs text-zinc-300 leading-relaxed">
                                           {ex.instructions}
-                                          {ex.notes && (
-                                            <div className="text-zinc-400 mt-1">
-                                              Coach note: {ex.notes}
-                                            </div>
-                                          )}
-                                        </td>
+                                        </p>
+                                      )}
+                                      {ex.notes && (
+                                        <div className="text-xs text-zinc-400 bg-zinc-900/60 px-2.5 py-1.5 rounded border border-zinc-800/80">
+                                          Coach note: {ex.notes}
+                                        </div>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+
+                                {/* Desktop Exercise Table */}
+                                <div className="hidden md:block overflow-x-auto">
+                                  <table className="w-full text-sm text-left">
+                                    <thead className="text-xs text-zinc-400 bg-zinc-900/60">
+                                      <tr>
+                                        <th className="py-2.5 px-4">Exercise</th>
+                                        <th className="py-2.5 px-4">Sets × Reps</th>
+                                        <th className="py-2.5 px-4">Rest</th>
+                                        <th className="py-2.5 px-4">Instructions</th>
                                       </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
+                                    </thead>
+                                    <tbody className="divide-y divide-zinc-800/70">
+                                      {list.map((ex, idx) => (
+                                        <tr key={idx}>
+                                          <td className="py-3 px-4">
+                                            <div className="font-medium text-white">
+                                              {ex.exercise_name}
+                                            </div>
+                                            <div className="text-xs text-zinc-400">
+                                              {ex.muscle_group} · {ex.equipment}
+                                            </div>
+                                          </td>
+                                          <td className="py-3 px-4 font-mono text-zinc-200 tabular-nums whitespace-nowrap">
+                                            {ex.sets} × {ex.reps}
+                                          </td>
+                                          <td className="py-3 px-4 font-mono text-xs text-zinc-400 tabular-nums whitespace-nowrap">
+                                            {ex.rest_seconds}s
+                                          </td>
+                                          <td className="py-3 px-4 text-xs text-zinc-300 max-w-md">
+                                            {ex.instructions}
+                                            {ex.notes && (
+                                              <div className="text-zinc-400 mt-1">
+                                                Coach note: {ex.notes}
+                                              </div>
+                                            )}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
                               </div>
                             </div>
                           ))}
@@ -869,13 +976,59 @@ export function MemberDashboard({
               {/* MY PAYMENTS TAB */}
               {tab === 'payments' && (
                 <div className="space-y-6">
-                  <div className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden">
-                    <div className="px-6 py-4 border-b border-zinc-800">
+                  <div className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden">
+                    <div className="px-4 sm:px-6 py-4 border-b border-zinc-800">
                       <h2 className="font-display text-2xl font-bold text-white">
                         Payment History & Receipts
                       </h2>
                     </div>
-                    <div className="overflow-x-auto">
+
+                    {/* Mobile Payment Cards */}
+                    <div className="md:hidden divide-y divide-zinc-800/70">
+                      {payments.length === 0 ? (
+                        <div className="p-6 text-center text-sm text-zinc-400">
+                          No payments recorded.
+                        </div>
+                      ) : (
+                        payments.map((p) => (
+                          <div key={p.id} className="p-4 space-y-2.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="font-medium text-white text-sm truncate">
+                                  {p.plan_name || 'Gym Payment'}
+                                </div>
+                                <div className="font-mono text-xs text-zinc-400 mt-0.5">
+                                  {p.receipt_number}
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <div className="font-mono font-semibold text-white text-sm tabular-nums">
+                                  {formatCurrency(p.amount, currency)}
+                                </div>
+                                <div className="text-[11px] font-semibold text-zinc-300">
+                                  {p.status}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between text-xs text-zinc-400">
+                              <span>{p.method}</span>
+                              <span className="font-mono tabular-nums">{formatDateTime(p.paid_at)}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setReceiptPaymentId(p.id)}
+                              className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#F5F5F5] bg-[#101010] border border-[#292929] rounded-lg hover:border-[#E50914] cursor-pointer"
+                            >
+                              <Receipt className="w-3.5 h-3.5 text-[#E50914]" />
+                              Download Receipt
+                            </button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-sm text-left">
                         <thead className="text-xs text-zinc-400 border-b border-zinc-800">
                           <tr>
@@ -918,7 +1071,7 @@ export function MemberDashboard({
                                   <button
                                     type="button"
                                     onClick={() => setReceiptPaymentId(p.id)}
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#C7F36B] hover:underline cursor-pointer"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#E50914] hover:underline cursor-pointer"
                                   >
                                     <Receipt className="w-3.5 h-3.5" />
                                     Download
@@ -933,13 +1086,58 @@ export function MemberDashboard({
                   </div>
 
                   {/* Personal Attendance Log */}
-                  <div className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden">
-                    <div className="px-6 py-4 border-b border-zinc-800">
+                  <div className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden">
+                    <div className="px-4 sm:px-6 py-4 border-b border-zinc-800">
                       <h2 className="font-display text-xl font-bold text-white">
                         My Attendance History
                       </h2>
                     </div>
-                    <div className="overflow-x-auto">
+
+                    {/* Mobile Attendance Cards */}
+                    <div className="md:hidden divide-y divide-zinc-800/70">
+                      {attendance.length === 0 ? (
+                        <div className="p-6 text-center text-sm text-zinc-400">
+                          No attendance logs yet.
+                        </div>
+                      ) : (
+                        attendance.map((a) => (
+                          <div key={a.id} className="p-4 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono text-xs font-semibold text-white tabular-nums">
+                                {formatShortDate(a.attendance_date)}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 text-[11px] font-semibold rounded border ${
+                                  a.check_out_at
+                                    ? 'bg-zinc-800 text-zinc-300 border-zinc-700'
+                                    : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                                }`}
+                              >
+                                {a.check_out_at ? 'Completed' : 'Active'}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div>
+                                <span className="block text-[11px] text-zinc-500">Check-In</span>
+                                <span className="font-mono text-zinc-300 tabular-nums">
+                                  {formatDateTime(a.check_in_at)}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="block text-[11px] text-zinc-500">Check-Out</span>
+                                <span className="font-mono text-zinc-300 tabular-nums">
+                                  {a.check_out_at ? formatDateTime(a.check_out_at) : 'Active'}
+                                </span>
+                              </div>
+                            </div>
+                            {a.notes && <div className="text-xs text-zinc-400">{a.notes}</div>}
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Desktop Attendance Table */}
+                    <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-sm text-left">
                         <thead className="text-xs text-zinc-400 border-b border-zinc-800">
                           <tr>
@@ -984,13 +1182,13 @@ export function MemberDashboard({
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                   <form
                     onSubmit={handleSaveProfile}
-                    className="lg:col-span-8 p-6 bg-[#191E20] border border-[#2A3134] rounded-xl space-y-5"
+                    className="lg:col-span-8 p-4 sm:p-6 bg-[#171719] border border-[#292929] rounded-xl space-y-5"
                   >
                     <h2 className="font-display text-2xl font-bold text-white">
                       Personal Profile
                     </h2>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-4">
                       <div className="w-16 h-16 rounded-full bg-zinc-900 border border-zinc-700 overflow-hidden flex items-center justify-center shrink-0">
                         {profileForm.photoUrl ? (
                           <img
@@ -1003,7 +1201,7 @@ export function MemberDashboard({
                           <User className="w-7 h-7 text-zinc-500" />
                         )}
                       </div>
-                      <label className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-zinc-900 border border-zinc-700 rounded-lg hover:bg-zinc-800 cursor-pointer">
+                      <label className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 text-xs font-medium text-zinc-200 bg-zinc-900 border border-zinc-700 rounded-lg hover:bg-zinc-800 cursor-pointer">
                         <Upload className="w-3.5 h-3.5" />
                         Upload Profile Photograph
                         <input
@@ -1027,7 +1225,7 @@ export function MemberDashboard({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, fullName: e.target.value })
                           }
-                          className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-white"
+                          className="w-full min-h-[44px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-white"
                         />
                       </div>
                       <div>
@@ -1038,7 +1236,7 @@ export function MemberDashboard({
                           type="email"
                           disabled
                           value={dash.profile.email}
-                          className="w-full px-3 py-2 bg-zinc-900/60 border border-zinc-800 rounded-lg text-sm text-zinc-400"
+                          className="w-full min-h-[44px] px-3 py-2 bg-zinc-900/60 border border-zinc-800 rounded-lg text-sm text-zinc-400"
                         />
                       </div>
                     </div>
@@ -1054,7 +1252,7 @@ export function MemberDashboard({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, phone: e.target.value })
                           }
-                          className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-white"
+                          className="w-full min-h-[44px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-white"
                         />
                       </div>
                       <div>
@@ -1067,7 +1265,7 @@ export function MemberDashboard({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, dateOfBirth: e.target.value })
                           }
-                          className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-white"
+                          className="w-full min-h-[44px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-white"
                         />
                       </div>
                       <div>
@@ -1079,7 +1277,7 @@ export function MemberDashboard({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, gender: e.target.value })
                           }
-                          className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-white"
+                          className="w-full min-h-[44px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-white"
                         >
                           <option value="Male">Male</option>
                           <option value="Female">Female</option>
@@ -1099,7 +1297,7 @@ export function MemberDashboard({
                         onChange={(e) =>
                           setProfileForm({ ...profileForm, address: e.target.value })
                         }
-                        className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-white"
+                        className="w-full min-h-[44px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-white"
                       />
                     </div>
 
@@ -1107,7 +1305,7 @@ export function MemberDashboard({
                       <RippleButton
                         type="submit"
                         disabled={busy}
-                        className="fg-crimson-gradient-hover px-5 py-2.5 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer"
+                        className="fg-crimson-gradient-hover w-full sm:w-auto min-h-[44px] px-5 py-2.5 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer"
                       >
                         Save Profile
                       </RippleButton>
@@ -1116,7 +1314,7 @@ export function MemberDashboard({
 
                   <form
                     onSubmit={handleChangePassword}
-                    className="lg:col-span-4 p-6 bg-[#191E20] border border-[#2A3134] rounded-xl space-y-4 h-fit"
+                    className="lg:col-span-4 p-4 sm:p-6 bg-[#171719] border border-[#292929] rounded-xl space-y-4 h-fit"
                   >
                     <h2 className="font-display text-2xl font-bold text-white">Change Password</h2>
                     <div>
@@ -1130,7 +1328,7 @@ export function MemberDashboard({
                         onChange={(e) =>
                           setPwForm({ ...pwForm, currentPassword: e.target.value })
                         }
-                        className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-white"
+                        className="w-full min-h-[44px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-white"
                       />
                     </div>
                     <div>
@@ -1143,13 +1341,13 @@ export function MemberDashboard({
                         minLength={8}
                         value={pwForm.newPassword}
                         onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
-                        className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-white"
+                        className="w-full min-h-[44px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-white"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={busy}
-                      className="w-full py-2.5 text-sm font-semibold text-white bg-zinc-800 border border-zinc-700 rounded-lg hover:bg-zinc-700 cursor-pointer"
+                      className="w-full min-h-[44px] py-2.5 text-sm font-semibold text-white bg-zinc-800 border border-zinc-700 rounded-lg hover:bg-zinc-700 cursor-pointer"
                     >
                       Update Password
                     </button>
@@ -1180,7 +1378,7 @@ export function MemberDashboard({
       >
         {renewPlan && !pendingOrder && (
           <div className="space-y-5">
-            <div className="p-4 bg-[#101314] border border-[#2A3134] rounded-lg flex items-center justify-between">
+            <div className="p-4 bg-[#090909] border border-[#292929] rounded-lg flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="font-semibold text-white">{renewPlan.name}</div>
                 <div className="text-xs text-zinc-400">{renewPlan.duration_days} Days Validity</div>
@@ -1200,10 +1398,10 @@ export function MemberDashboard({
                     key={m}
                     type="button"
                     onClick={() => setRenewMethod(m)}
-                    className={`py-2.5 px-4 text-sm font-medium rounded-lg border cursor-pointer transition-colors ${
+                    className={`min-h-[44px] py-2.5 px-3 text-xs sm:text-sm font-medium rounded-lg border cursor-pointer transition-colors ${
                       renewMethod === m
-                        ? 'bg-[#C7F36B] border-[#C7F36B] text-[#101314] font-semibold'
-                        : 'bg-[#101314] border-[#2A3134] text-[#D6DCD9] hover:border-[#424B4F]'
+                        ? 'bg-[#E50914] border-[#E50914] text-[#F5F5F5] font-semibold'
+                        : 'bg-[#090909] border-[#292929] text-[#D4D4D8] hover:border-[#3F3F46]'
                     }`}
                   >
                     {m === 'UPI' ? 'UPI QR Code' : 'UPI App / Online'}
@@ -1212,18 +1410,18 @@ export function MemberDashboard({
               </div>
             </div>
 
-            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-xs text-emerald-300 flex items-start gap-2.5">
-              <QrCode className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
+            <div className="p-3 bg-[#101010] border border-[#E50914]/35 rounded-lg text-xs text-[#D4D4D8] flex items-start gap-2.5">
+              <QrCode className="w-4 h-4 shrink-0 mt-0.5 text-[#E50914]" />
               <span>
                 A dynamic UPI QR code will be generated for the exact amount. Once you submit your UTR, your plan activates and an official receipt opens instantly.
               </span>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setRenewPlan(null)}
-                className="px-4 py-2 text-sm text-zinc-300 bg-zinc-900 border border-zinc-700 rounded-lg cursor-pointer hover:bg-zinc-800"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-sm text-zinc-300 bg-zinc-900 border border-zinc-700 rounded-lg cursor-pointer hover:bg-zinc-800"
               >
                 Cancel
               </button>
@@ -1231,7 +1429,7 @@ export function MemberDashboard({
                 type="button"
                 disabled={busy}
                 onClick={handleStartRenewal}
-                className="fg-crimson-gradient-hover inline-flex items-center gap-2 px-4 py-2 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer disabled:opacity-60"
+                className="fg-crimson-gradient-hover w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer disabled:opacity-60"
               >
                 <QrCode className="w-4 h-4" />
                 {busy ? 'Generating QR...' : 'Generate UPI QR'}
@@ -1242,17 +1440,17 @@ export function MemberDashboard({
 
         {pendingOrder && (
           <form onSubmit={handleVerifyRenewal} className="space-y-4">
-            <div className="p-4 bg-[#101314] border border-[#2A3134] rounded-xl flex flex-col sm:flex-row items-center gap-4">
+            <div className="p-4 bg-[#090909] border border-[#292929] rounded-xl flex flex-col sm:flex-row items-center gap-4">
               {pendingOrder.qrDataUrl && (
                 <div className="bg-white p-2.5 rounded-xl shrink-0 shadow-md">
                   <img
                     src={pendingOrder.qrDataUrl}
                     alt="Fit Garage Dynamic UPI QR Code"
-                    className="w-40 h-40 object-contain block"
+                    className="w-36 h-36 sm:w-40 sm:h-40 object-contain block"
                   />
                 </div>
               )}
-              <div className="flex-1 w-full space-y-2.5 text-center sm:text-left">
+              <div className="flex-1 w-full min-w-0 space-y-2.5 text-center sm:text-left">
                 <div>
                   <div className="text-[11px] uppercase tracking-wider text-zinc-400">
                     Pay Exact Amount
@@ -1265,14 +1463,14 @@ export function MemberDashboard({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 px-3 py-2 bg-[#191E20] border border-[#2A3134] rounded-lg">
+                <div className="flex items-center justify-between gap-2 px-3 py-2 bg-[#171719] border border-[#292929] rounded-lg">
                   <span className="font-mono text-xs text-zinc-200 truncate">
                     {pendingOrder.upiId}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopyUpi(pendingOrder.upiId)}
-                    className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-zinc-200 bg-zinc-800 hover:bg-zinc-700 rounded cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 text-[11px] font-medium text-zinc-200 bg-zinc-800 hover:bg-zinc-700 rounded cursor-pointer shrink-0"
                   >
                     {copiedUpi ? (
                       <>
@@ -1291,18 +1489,18 @@ export function MemberDashboard({
                 {pendingOrder.upiUri.startsWith('upi://pay?') && (
                   <a
                     href={pendingOrder.upiUri}
-                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-3.5 py-2 text-xs font-semibold text-white bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 rounded-lg transition-colors"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-3.5 py-2 text-xs font-semibold text-white bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 rounded-lg transition-colors"
                   >
-                    <Smartphone className="w-3.5 h-3.5 text-[#C7F36B]" />
+                    <Smartphone className="w-3.5 h-3.5 text-[#E50914]" />
                     Open UPI App (GPay / PhonePe / Paytm)
                   </a>
                 )}
               </div>
             </div>
 
-            <div className="px-3.5 py-2.5 bg-[#101314] border border-[#2A3134] rounded-lg flex items-center justify-between text-xs text-zinc-400">
+            <div className="px-3.5 py-2.5 bg-[#090909] border border-[#292929] rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
               <span>Order Reference</span>
-              <span className="font-mono text-zinc-200">{pendingOrder.transactionRef}</span>
+              <span className="font-mono text-zinc-200 break-all">{pendingOrder.transactionRef}</span>
             </div>
 
             <div>
@@ -1318,14 +1516,14 @@ export function MemberDashboard({
                 value={gatewayRef}
                 onChange={(e) => setGatewayRef(e.target.value)}
                 placeholder="e.g. 432910847512"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm font-mono text-[#F2F2EC] focus:border-[#C7F36B] focus:outline-none"
+                className="w-full min-h-[44px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm font-mono text-[#F5F5F5] focus:border-[#E50914] focus:outline-none"
               />
-              <p className="text-[11px] text-[#9DA5A8] mt-1">
+              <p className="text-[11px] text-[#A1A1AA] mt-1">
                 Enter the 12-digit UTR / UPI Ref No. shown in your payment app after paying.
               </p>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => {
@@ -1333,14 +1531,14 @@ export function MemberDashboard({
                   setPendingOrder(null);
                   setCopiedUpi(false);
                 }}
-                className="px-4 py-2 text-sm text-[#C4CBC9] bg-[#191E20] border border-[#2A3134] rounded-lg cursor-pointer hover:border-[#424B4F] hover:text-[#F2F2EC]"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-sm text-[#D4D4D8] bg-[#171719] border border-[#292929] rounded-lg cursor-pointer hover:border-[#3F3F46] hover:text-[#F5F5F5]"
               >
                 Pay Later
               </button>
               <RippleButton
                 type="submit"
                 disabled={busy}
-                className="fg-crimson-gradient-hover px-4 py-2 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer disabled:opacity-60"
+                className="fg-crimson-gradient-hover w-full sm:w-auto min-h-[44px] px-4 py-2 text-sm font-bold uppercase tracking-wide rounded-lg cursor-pointer disabled:opacity-60"
               >
                 {busy ? 'Activating...' : 'Confirm & Open Receipt'}
               </RippleButton>

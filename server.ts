@@ -68,6 +68,10 @@ async function startServer() {
     const gym: Record<string, string> = {};
     for (const s of settingsRows) gym[s.key] = s.value;
 
+    if (typeof payment.member_email === 'string' && payment.member_email.endsWith('@offline.fitgarage.local')) {
+      payment.member_email = '';
+    }
+
     res.json({
       receipt: payment,
       gym: {

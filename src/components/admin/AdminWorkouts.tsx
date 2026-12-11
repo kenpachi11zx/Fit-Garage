@@ -240,13 +240,13 @@ export function AdminWorkouts() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-1 p-1 bg-[#191E20] border border-[#2A3134] rounded-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center gap-1 p-1 bg-[#171719] border border-[#292929] rounded-lg w-full sm:w-fit overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
             onClick={() => setTab('plans')}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-md cursor-pointer transition-colors ${
-              tab === 'plans' ? 'bg-[#C7F36B] text-[#101314]' : 'text-[#9DA5A8] hover:text-[#F2F2EC]'
+            className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              tab === 'plans' ? 'bg-[#E50914] text-[#F5F5F5]' : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
             }`}
           >
             Workout Plans ({plans.length})
@@ -254,10 +254,10 @@ export function AdminWorkouts() {
           <button
             type="button"
             onClick={() => setTab('exercises')}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-md cursor-pointer transition-colors ${
+            className={`flex-1 sm:flex-none min-h-[40px] px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               tab === 'exercises'
-                ? 'bg-[#C7F36B] text-[#101314]'
-                : 'text-[#9DA5A8] hover:text-[#F2F2EC]'
+                ? 'bg-[#E50914] text-[#F5F5F5]'
+                : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
             }`}
           >
             Exercise Library ({exercises.length})
@@ -268,7 +268,7 @@ export function AdminWorkouts() {
           <button
             type="button"
             onClick={openCreatePlan}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Workout Plan
@@ -277,23 +277,23 @@ export function AdminWorkouts() {
       </div>
 
       {loading ? (
-        <div className="text-sm text-[#9DA5A8] py-8">Loading workouts...</div>
+        <div className="text-sm text-[#A1A1AA] py-8">Loading workouts...</div>
       ) : tab === 'plans' ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className="p-6 bg-[#191E20] border border-[#2A3134] rounded-xl flex flex-col justify-between"
+              className="p-6 bg-[#171719] border border-[#292929] rounded-xl flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="font-display text-2xl font-bold uppercase text-[#F2F2EC]">
+                    <h3 className="font-display text-2xl font-bold uppercase text-[#F5F5F5]">
                       {plan.title}
                     </h3>
-                    <p className="text-xs text-[#9DA5A8] mt-1">
+                    <p className="text-xs text-[#A1A1AA] mt-1">
                       {plan.goal} · {plan.difficulty} · {plan.duration_weeks} weeks ·{' '}
-                      <span className="font-mono text-[#F2F2EC]">{plan.assigned_count ?? 0}</span> members
+                      <span className="font-mono text-[#F5F5F5]">{plan.assigned_count ?? 0}</span> members
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
@@ -301,7 +301,7 @@ export function AdminWorkouts() {
                       type="button"
                       onClick={() => setAssignModal({ planId: plan.id, title: plan.title })}
                       title="Assign to Member"
-                      className="p-1.5 text-[#9DA5A8] hover:text-[#F2F2EC] rounded-md hover:bg-[#101314] cursor-pointer"
+                      className="p-1.5 text-[#A1A1AA] hover:text-[#F5F5F5] rounded-md hover:bg-[#090909] cursor-pointer"
                     >
                       <UserPlus className="w-4 h-4" />
                     </button>
@@ -309,7 +309,7 @@ export function AdminWorkouts() {
                       type="button"
                       onClick={() => openEditPlan(plan)}
                       title="Edit Plan"
-                      className="p-1.5 text-[#9DA5A8] hover:text-[#F2F2EC] rounded-md hover:bg-[#101314] cursor-pointer"
+                      className="p-1.5 text-[#A1A1AA] hover:text-[#F5F5F5] rounded-md hover:bg-[#090909] cursor-pointer"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
@@ -317,31 +317,31 @@ export function AdminWorkouts() {
                       type="button"
                       onClick={() => setDeleteTarget(plan)}
                       title="Delete Plan"
-                      className="p-1.5 text-[#9DA5A8] hover:text-red-400 rounded-md hover:bg-[#101314] cursor-pointer"
+                      className="p-1.5 text-[#A1A1AA] hover:text-red-400 rounded-md hover:bg-[#090909] cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                <p className="text-sm text-[#C4CBC9] mt-3">{plan.description}</p>
+                <p className="text-sm text-[#D4D4D8] mt-3">{plan.description}</p>
 
-                <div className="mt-4 border-t border-[#2A3134] pt-3 space-y-2">
+                <div className="mt-4 border-t border-[#292929] pt-3 space-y-2">
                   {plan.exercises.slice(0, 6).map((ex, idx) => (
                     <div
                       key={`${ex.exercise_id}-${idx}`}
                       className="flex items-center justify-between text-xs py-1"
                     >
-                      <span className="text-[#F2F2EC]">
-                        <span className="text-[#C7F36B] font-medium">{ex.day_of_week}</span> ·{' '}
+                      <span className="text-[#F5F5F5]">
+                        <span className="text-[#E50914] font-medium">{ex.day_of_week}</span> ·{' '}
                         {ex.exercise_name}
                       </span>
-                      <span className="font-mono text-[#9DA5A8] tabular-nums">
+                      <span className="font-mono text-[#A1A1AA] tabular-nums">
                         {ex.sets} × {ex.reps}
                       </span>
                     </div>
                   ))}
                   {plan.exercises.length > 6 && (
-                    <div className="text-xs text-[#7D8689]">
+                    <div className="text-xs text-[#71717A]">
                       +{plan.exercises.length - 6} more exercises in routine
                     </div>
                   )}
@@ -354,94 +354,121 @@ export function AdminWorkouts() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={handleCreateExercise}
-            className="lg:col-span-4 p-5 bg-[#191E20] border border-[#2A3134] rounded-xl space-y-4 h-fit"
+            className="lg:col-span-4 p-5 bg-[#171719] border border-[#292929] rounded-xl space-y-4 h-fit"
           >
-            <h3 className="font-display text-xl font-bold uppercase text-[#F2F2EC]">Add Exercise</h3>
+            <h3 className="font-display text-xl font-bold uppercase text-[#F5F5F5]">Add Exercise</h3>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Exercise Name *</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Exercise Name *</label>
               <input
                 type="text"
                 required
                 value={newEx.name}
                 onChange={(e) => setNewEx({ ...newEx, name: e.target.value })}
                 placeholder="Bulgarian Split Squat"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Muscle Group *</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Muscle Group *</label>
               <input
                 type="text"
                 required
                 value={newEx.muscleGroup}
                 onChange={(e) => setNewEx({ ...newEx, muscleGroup: e.target.value })}
                 placeholder="Quads & Glutes"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Equipment</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Equipment</label>
               <input
                 type="text"
                 value={newEx.equipment}
                 onChange={(e) => setNewEx({ ...newEx, equipment: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Form Cues</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Form Cues</label>
               <textarea
                 rows={3}
                 value={newEx.instructions}
                 onChange={(e) => setNewEx({ ...newEx, instructions: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-2.5 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer transition-colors"
+              className="w-full py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer transition-colors"
             >
               Add to Library
             </button>
           </form>
 
-          <div className="lg:col-span-8 bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden">
-            <table className="w-full text-sm text-left">
-              <thead className="text-xs text-[#9DA5A8] border-b border-[#2A3134]">
-                <tr>
-                  <th className="py-3 px-4 font-medium">Exercise</th>
-                  <th className="py-3 px-4 font-medium">Muscle Group</th>
-                  <th className="py-3 px-4 font-medium">Equipment</th>
-                  <th className="py-3 px-4 font-medium text-right">Remove</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#2A3134]/70">
-                {exercises.map((ex) => (
-                  <tr key={ex.id} className="hover:bg-[#101314]/50">
-                    <td className="py-3 px-4">
-                      <div className="font-medium text-[#F2F2EC]">{ex.name}</div>
-                      {ex.instructions && (
-                        <div className="text-xs text-[#9DA5A8] mt-0.5 line-clamp-1">
-                          {ex.instructions}
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-xs text-[#C4CBC9]">{ex.muscle_group}</td>
-                    <td className="py-3 px-4 text-xs text-[#9DA5A8]">{ex.equipment}</td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteExercise(ex.id)}
-                        className="p-1.5 text-[#9DA5A8] hover:text-red-400 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
+          <div className="lg:col-span-8 bg-[#171719] border border-[#292929] rounded-xl overflow-hidden">
+            <div className="md:hidden divide-y divide-[#292929]/70">
+              {exercises.map((ex) => (
+                <div key={ex.id} className="p-4 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-medium text-sm text-[#F5F5F5]">{ex.name}</div>
+                    <div className="text-xs text-[#D4D4D8] mt-1">
+                      {ex.muscle_group} · <span className="text-[#A1A1AA]">{ex.equipment}</span>
+                    </div>
+                    {ex.instructions && (
+                      <div className="text-xs text-[#A1A1AA] mt-1 line-clamp-2">
+                        {ex.instructions}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteExercise(ex.id)}
+                    aria-label={`Remove ${ex.name}`}
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#A1A1AA] hover:text-red-400 rounded-lg hover:bg-[#090909] shrink-0 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="text-xs text-[#A1A1AA] border-b border-[#292929]">
+                  <tr>
+                    <th className="py-3 px-4 font-medium">Exercise</th>
+                    <th className="py-3 px-4 font-medium">Muscle Group</th>
+                    <th className="py-3 px-4 font-medium">Equipment</th>
+                    <th className="py-3 px-4 font-medium text-right">Remove</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[#292929]/70">
+                  {exercises.map((ex) => (
+                    <tr key={ex.id} className="hover:bg-[#090909]/50">
+                      <td className="py-3 px-4">
+                        <div className="font-medium text-[#F5F5F5]">{ex.name}</div>
+                        {ex.instructions && (
+                          <div className="text-xs text-[#A1A1AA] mt-0.5 line-clamp-1">
+                            {ex.instructions}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-[#D4D4D8]">{ex.muscle_group}</td>
+                      <td className="py-3 px-4 text-xs text-[#A1A1AA]">{ex.equipment}</td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteExercise(ex.id)}
+                          className="p-1.5 text-[#A1A1AA] hover:text-red-400 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -456,33 +483,33 @@ export function AdminWorkouts() {
         <form onSubmit={handleSavePlan} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Plan Title *</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Plan Title *</label>
               <input
                 type="text"
                 required
                 value={planForm.title}
                 onChange={(e) => setPlanForm({ ...planForm, title: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Goal</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Goal</label>
               <input
                 type="text"
                 value={planForm.goal}
                 onChange={(e) => setPlanForm({ ...planForm, goal: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Difficulty</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Difficulty</label>
               <select
                 value={planForm.difficulty}
                 onChange={(e) => setPlanForm({ ...planForm, difficulty: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               >
                 <option value="Beginner">Beginner</option>
                 <option value="Intermediate">Intermediate</option>
@@ -491,7 +518,7 @@ export function AdminWorkouts() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Duration (Weeks)
               </label>
               <input
@@ -499,28 +526,28 @@ export function AdminWorkouts() {
                 min={1}
                 value={planForm.durationWeeks}
                 onChange={(e) => setPlanForm({ ...planForm, durationWeeks: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Description</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Description</label>
             <textarea
               rows={2}
               value={planForm.description}
               onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
 
-          <div className="pt-2 border-t border-[#2A3134]">
+          <div className="pt-2 border-t border-[#292929]">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-[#F2F2EC]">Weekly Exercise Schedule</span>
+              <span className="text-xs font-semibold text-[#F5F5F5]">Weekly Exercise Schedule</span>
               <button
                 type="button"
                 onClick={addExerciseRow}
-                className="text-xs font-semibold text-[#C7F36B] hover:text-[#D5F883] cursor-pointer"
+                className="text-xs font-semibold text-[#E50914] hover:text-[#FF252F] cursor-pointer"
               >
                 + Add Exercise Row
               </button>
@@ -530,7 +557,7 @@ export function AdminWorkouts() {
               {planForm.rows.map((row, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-12 gap-2 items-center bg-[#101314] p-2.5 rounded-lg border border-[#2A3134]"
+                  className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center bg-[#090909] p-2.5 rounded-lg border border-[#292929]"
                 >
                   <select
                     value={row.dayOfWeek}
@@ -539,7 +566,7 @@ export function AdminWorkouts() {
                       next[idx].dayOfWeek = e.target.value;
                       setPlanForm({ ...planForm, rows: next });
                     }}
-                    className="col-span-3 px-2 py-1.5 bg-[#191E20] border border-[#2A3134] rounded text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                    className="col-span-2 sm:col-span-3 min-h-[40px] px-2 py-1.5 bg-[#171719] border border-[#292929] rounded text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                   >
                     {DAYS.map((d) => (
                       <option key={d} value={d}>
@@ -554,7 +581,7 @@ export function AdminWorkouts() {
                       next[idx].exerciseId = e.target.value;
                       setPlanForm({ ...planForm, rows: next });
                     }}
-                    className="col-span-4 px-2 py-1.5 bg-[#191E20] border border-[#2A3134] rounded text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                    className="col-span-2 sm:col-span-4 min-h-[40px] px-2 py-1.5 bg-[#171719] border border-[#292929] rounded text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                   >
                     {exercises.map((ex) => (
                       <option key={ex.id} value={ex.id}>
@@ -572,48 +599,51 @@ export function AdminWorkouts() {
                       setPlanForm({ ...planForm, rows: next });
                     }}
                     placeholder="Sets"
-                    className="col-span-2 px-2 py-1.5 bg-[#191E20] border border-[#2A3134] rounded text-xs font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                    className="col-span-1 sm:col-span-2 min-h-[40px] px-2 py-1.5 bg-[#171719] border border-[#292929] rounded text-xs font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                   />
-                  <input
-                    type="text"
-                    value={row.reps}
-                    onChange={(e) => {
-                      const next = [...planForm.rows];
-                      next[idx].reps = e.target.value;
-                      setPlanForm({ ...planForm, rows: next });
-                    }}
-                    placeholder="Reps"
-                    className="col-span-2 px-2 py-1.5 bg-[#191E20] border border-[#2A3134] rounded text-xs font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPlanForm({
-                        ...planForm,
-                        rows: planForm.rows.filter((_, i) => i !== idx),
-                      });
-                    }}
-                    className="col-span-1 text-[#9DA5A8] hover:text-red-400 flex justify-center cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="col-span-1 sm:col-span-3 flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={row.reps}
+                      onChange={(e) => {
+                        const next = [...planForm.rows];
+                        next[idx].reps = e.target.value;
+                        setPlanForm({ ...planForm, rows: next });
+                      }}
+                      placeholder="Reps"
+                      className="w-full min-h-[40px] px-2 py-1.5 bg-[#171719] border border-[#292929] rounded text-xs font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlanForm({
+                          ...planForm,
+                          rows: planForm.rows.filter((_, i) => i !== idx),
+                        });
+                      }}
+                      aria-label="Remove exercise row"
+                      className="min-w-[38px] min-h-[40px] text-[#A1A1AA] hover:text-red-400 flex items-center justify-center rounded hover:bg-[#171719] shrink-0 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={() => setPlanModalOpen(false)}
-              className="px-4 py-2 text-sm text-[#C4CBC9] bg-[#101314] border border-[#2A3134] rounded-lg cursor-pointer hover:border-[#424B4F]"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm text-[#D4D4D8] bg-[#090909] border border-[#292929] rounded-lg cursor-pointer hover:border-[#3F3F46]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer transition-colors"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer transition-colors"
             >
               {busy ? 'Saving...' : 'Save Workout Plan'}
             </button>
@@ -631,12 +661,12 @@ export function AdminWorkouts() {
       >
         <form onSubmit={handleAssignPlan} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Select Member *</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Select Member *</label>
             <select
               required
               value={assignMemberId}
               onChange={(e) => setAssignMemberId(e.target.value)}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             >
               <option value="">Choose member...</option>
               {members.map((m) => (
@@ -646,18 +676,18 @@ export function AdminWorkouts() {
               ))}
             </select>
           </div>
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={() => setAssignModal(null)}
-              className="px-4 py-2 text-sm text-[#C4CBC9] bg-[#101314] border border-[#2A3134] rounded-lg cursor-pointer hover:border-[#424B4F]"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm text-[#D4D4D8] bg-[#090909] border border-[#292929] rounded-lg cursor-pointer hover:border-[#3F3F46]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer transition-colors"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer transition-colors"
             >
               Assign Plan
             </button>

@@ -164,20 +164,20 @@ export function AdminTrainers() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F2F2EC]">
+          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
             Trainer Management
           </h2>
-          <p className="text-sm text-[#9DA5A8]">
+          <p className="text-sm text-[#A1A1AA]">
             Trainers are managed centrally by Admin and assigned directly to members.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setAssignOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#F2F2EC] bg-[#191E20] border border-[#2A3134] rounded-lg hover:border-[#424B4F] whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-[#F5F5F5] bg-[#171719] border border-[#292929] rounded-lg hover:border-[#3F3F46] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             Assign Trainer
@@ -185,7 +185,7 @@ export function AdminTrainers() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add Trainer
@@ -194,15 +194,15 @@ export function AdminTrainers() {
       </div>
 
       {loading ? (
-        <div className="text-sm text-[#9DA5A8] py-8">Loading trainers...</div>
+        <div className="text-sm text-[#A1A1AA] py-8">Loading trainers...</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {trainers.map((t) => (
             <div
               key={t.id}
-              className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden flex flex-col"
+              className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden flex flex-col"
             >
-              <div className="aspect-[4/3] bg-[#101314] overflow-hidden relative">
+              <div className="aspect-[4/3] bg-[#090909] overflow-hidden relative">
                 {t.photo_url ? (
                   <img
                     src={t.photo_url}
@@ -211,7 +211,7 @@ export function AdminTrainers() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-[#7D8689]">
+                  <div className="w-full h-full flex items-center justify-center text-[#71717A]">
                     <Dumbbell className="w-10 h-10" />
                   </div>
                 )}
@@ -220,38 +220,38 @@ export function AdminTrainers() {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="font-display text-2xl font-bold uppercase text-[#F2F2EC]">
+                      <h3 className="font-display text-2xl font-bold uppercase text-[#F5F5F5]">
                         {t.full_name}
                       </h3>
-                      <p className="text-sm text-[#C7F36B] font-medium">{t.specialization}</p>
+                      <p className="text-sm text-[#E50914] font-medium">{t.specialization}</p>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => openEdit(t)}
-                        className="p-1.5 text-[#9DA5A8] hover:text-[#F2F2EC] rounded-md hover:bg-[#101314] cursor-pointer"
+                        className="p-1.5 text-[#A1A1AA] hover:text-[#F5F5F5] rounded-md hover:bg-[#090909] cursor-pointer"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(t)}
-                        className="p-1.5 text-[#9DA5A8] hover:text-red-400 rounded-md hover:bg-[#101314] cursor-pointer"
+                        className="p-1.5 text-[#A1A1AA] hover:text-red-400 rounded-md hover:bg-[#090909] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
 
-                  <p className="text-xs text-[#9DA5A8] mt-2">
+                  <p className="text-xs text-[#A1A1AA] mt-2">
                     {t.experience_years} yrs · {t.qualifications}
                   </p>
-                  <p className="text-sm text-[#C4CBC9] mt-3 leading-relaxed">{t.bio}</p>
+                  <p className="text-sm text-[#D4D4D8] mt-3 leading-relaxed">{t.bio}</p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#2A3134] flex items-center justify-between text-xs text-[#9DA5A8]">
+                <div className="mt-4 pt-3 border-t border-[#292929] flex items-center justify-between text-xs text-[#A1A1AA]">
                   <span>{t.is_available ? 'Available' : 'Unavailable'}</span>
-                  <span className="font-mono tabular-nums text-[#F2F2EC]">
+                  <span className="font-mono tabular-nums text-[#F5F5F5]">
                     {t.assigned_members_count ?? 0} assigned members
                   </span>
                 </div>
@@ -271,17 +271,17 @@ export function AdminTrainers() {
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Full Name *</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Full Name *</label>
               <input
                 type="text"
                 required
                 value={form.fullName}
                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Specialization *
               </label>
               <input
@@ -290,14 +290,14 @@ export function AdminTrainers() {
                 value={form.specialization}
                 onChange={(e) => setForm({ ...form, specialization: e.target.value })}
                 placeholder="Strength & Conditioning"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Qualifications *
               </label>
               <input
@@ -306,11 +306,11 @@ export function AdminTrainers() {
                 value={form.qualifications}
                 onChange={(e) => setForm({ ...form, qualifications: e.target.value })}
                 placeholder="NSCA-CSCS, USAW-L1"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Experience (Years)
               </label>
               <input
@@ -318,39 +318,39 @@ export function AdminTrainers() {
                 min={0}
                 value={form.experienceYears}
                 onChange={(e) => setForm({ ...form, experienceYears: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
               Availability Schedule
             </label>
             <input
               type="text"
               value={form.availabilitySchedule}
               onChange={(e) => setForm({ ...form, availabilitySchedule: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Bio</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Bio</label>
             <textarea
               rows={3}
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
               Trainer Photograph (Upload or URL)
             </label>
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#F2F2EC] bg-[#101314] border border-[#2A3134] rounded-lg hover:border-[#424B4F] cursor-pointer">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+              <label className="min-h-[42px] inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-[#F5F5F5] bg-[#090909] border border-[#292929] rounded-lg hover:border-[#3F3F46] cursor-pointer shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 Upload Image
                 <input
@@ -365,12 +365,12 @@ export function AdminTrainers() {
                 value={form.photoUrl.startsWith('data:') ? 'Uploaded photo ready' : form.photoUrl}
                 onChange={(e) => setForm({ ...form, photoUrl: e.target.value })}
                 placeholder="/src/assets/images/... or https://..."
-                className="flex-1 px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full sm:flex-1 min-h-[42px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-6 text-sm text-[#C4CBC9]">
+          <div className="flex flex-wrap gap-6 text-sm text-[#D4D4D8]">
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -389,18 +389,18 @@ export function AdminTrainers() {
             </label>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-sm text-[#C4CBC9] bg-[#101314] border border-[#2A3134] rounded-lg cursor-pointer hover:border-[#424B4F]"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm text-[#D4D4D8] bg-[#090909] border border-[#292929] rounded-lg cursor-pointer hover:border-[#3F3F46]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer transition-colors"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer transition-colors"
             >
               {busy ? 'Saving...' : 'Save Trainer'}
             </button>
@@ -417,12 +417,12 @@ export function AdminTrainers() {
       >
         <form onSubmit={handleAssign} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Member *</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Member *</label>
             <select
               required
               value={assignForm.memberId}
               onChange={(e) => setAssignForm({ ...assignForm, memberId: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             >
               <option value="">Choose member...</option>
               {members.map((m) => (
@@ -433,12 +433,12 @@ export function AdminTrainers() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Trainer *</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Trainer *</label>
             <select
               required
               value={assignForm.trainerId}
               onChange={(e) => setAssignForm({ ...assignForm, trainerId: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             >
               <option value="">Choose trainer...</option>
               {trainers.map((t) => (
@@ -449,27 +449,27 @@ export function AdminTrainers() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Coaching Notes</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Coaching Notes</label>
             <input
               type="text"
               value={assignForm.notes}
               onChange={(e) => setAssignForm({ ...assignForm, notes: e.target.value })}
               placeholder="Focus on squat mechanics and conditioning"
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={() => setAssignOpen(false)}
-              className="px-4 py-2 text-sm text-[#C4CBC9] bg-[#101314] border border-[#2A3134] rounded-lg cursor-pointer hover:border-[#424B4F]"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm text-[#D4D4D8] bg-[#090909] border border-[#292929] rounded-lg cursor-pointer hover:border-[#3F3F46]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer transition-colors"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer transition-colors"
             >
               Assign Trainer
             </button>

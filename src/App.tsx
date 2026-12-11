@@ -18,8 +18,8 @@ const MemberDashboard = lazy(() =>
 
 function RouteFallback() {
   return (
-    <div className="min-h-screen bg-[#101314] flex items-center justify-center px-6">
-      <div className="text-sm text-[#9DA5A8]">Loading Fit Garage...</div>
+    <div className="min-h-screen bg-[#090909] flex items-center justify-center px-6">
+      <div className="text-sm text-[#A1A1AA]">Loading Fit Garage...</div>
     </div>
   );
 }
@@ -27,7 +27,16 @@ function RouteFallback() {
 type AppRoute = PublicPage | 'login' | 'register' | 'dashboard';
 
 function FitGarageApp() {
-  const [route, setRoute] = useState<AppRoute>('home');
+  const [initialInviteCode, setInitialInviteCode] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('code')?.trim().toUpperCase() || '';
+  });
+  const [route, setRoute] = useState<AppRoute>(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('code')?.trim()) {
+      return 'register';
+    }
+    return 'home';
+  });
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [homeData, setHomeData] = useState<PublicHomeData | null>(null);
   const [loadingHome, setLoadingHome] = useState(true);
@@ -47,6 +56,22 @@ function FitGarageApp() {
   useEffect(() => {
     loadPublicHome();
   }, [loadPublicHome]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('code')) {
+      const code = params.get('code')?.trim().toUpperCase() || '';
+      if (code) {
+        setInitialInviteCode(code);
+        setRoute('register');
+      }
+      params.delete('code');
+      const nextSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+    }
+  }, []);
 
   function handleLogout() {
     setApiToken(null);
@@ -119,6 +144,7 @@ function FitGarageApp() {
           <Suspense fallback={<RouteFallback />}>
             <AuthPages
               mode={route}
+              initialInviteCode={initialInviteCode}
               onSwitchMode={(m) => setRoute(m)}
               onAuthenticated={handleAuthenticated}
             />

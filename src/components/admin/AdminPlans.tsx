@@ -162,20 +162,20 @@ export function AdminPlans({ currency }: { currency: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F2F2EC]">
+          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
             Membership Plans & Renewals
           </h2>
-          <p className="text-sm text-[#9DA5A8]">
+          <p className="text-sm text-[#A1A1AA]">
             Configure durations, pricing, public visibility, and assign plans to members.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setAssignOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#F2F2EC] bg-[#191E20] border border-[#2A3134] rounded-lg hover:border-[#424B4F] whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-[#F5F5F5] bg-[#171719] border border-[#292929] rounded-lg hover:border-[#3F3F46] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
             Assign / Renew Plan
@@ -183,7 +183,7 @@ export function AdminPlans({ currency }: { currency: string }) {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Plan
@@ -192,21 +192,21 @@ export function AdminPlans({ currency }: { currency: string }) {
       </div>
 
       {loading ? (
-        <div className="text-sm text-[#9DA5A8] py-8">Loading plans...</div>
+        <div className="text-sm text-[#A1A1AA] py-8">Loading plans...</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {plans.map((p) => (
             <div
               key={p.id}
-              className="p-6 bg-[#191E20] border border-[#2A3134] rounded-xl flex flex-col justify-between"
+              className="p-6 bg-[#171719] border border-[#292929] rounded-xl flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-display text-2xl font-bold uppercase text-[#F2F2EC]">
+                    <h3 className="font-display text-2xl font-bold uppercase text-[#F5F5F5]">
                       {p.name}
                     </h3>
-                    <p className="text-xs text-[#9DA5A8] mt-0.5">
+                    <p className="text-xs text-[#A1A1AA] mt-0.5">
                       {p.duration_days} Days · {p.is_public ? 'Public Website' : 'Internal Only'} ·{' '}
                       {p.is_active ? 'Active' : 'Disabled'}
                     </p>
@@ -215,33 +215,33 @@ export function AdminPlans({ currency }: { currency: string }) {
                     <button
                       type="button"
                       onClick={() => openEdit(p)}
-                      className="p-1.5 text-[#9DA5A8] hover:text-[#F2F2EC] rounded-md hover:bg-[#101314] cursor-pointer"
+                      className="p-1.5 text-[#A1A1AA] hover:text-[#F5F5F5] rounded-md hover:bg-[#090909] cursor-pointer"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(p)}
-                      className="p-1.5 text-[#9DA5A8] hover:text-red-400 rounded-md hover:bg-[#101314] cursor-pointer"
+                      className="p-1.5 text-[#A1A1AA] hover:text-red-400 rounded-md hover:bg-[#090909] cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-4 pb-4 border-b border-[#2A3134] flex items-baseline justify-between">
-                  <span className="font-mono text-3xl font-bold text-[#F2F2EC] tabular-nums">
+                <div className="mt-4 pb-4 border-b border-[#292929] flex items-baseline justify-between">
+                  <span className="font-mono text-3xl font-bold text-[#F5F5F5] tabular-nums">
                     {formatCurrency(p.price, currency)}
                   </span>
-                  <span className="font-mono text-xs text-[#C7F36B] tabular-nums">
+                  <span className="font-mono text-xs text-[#E50914] tabular-nums">
                     {p.active_subscribers ?? 0} active members
                   </span>
                 </div>
 
                 <ul className="mt-4 space-y-2">
                   {p.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-sm text-[#C4CBC9]">
-                      <Check className="w-4 h-4 text-[#C7F36B] shrink-0 mt-0.5" />
+                    <li key={f} className="flex items-start gap-2 text-sm text-[#D4D4D8]">
+                      <Check className="w-4 h-4 text-[#E50914] shrink-0 mt-0.5" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -262,28 +262,28 @@ export function AdminPlans({ currency }: { currency: string }) {
         <form onSubmit={handleSavePlan} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Plan Name *</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Plan Name *</label>
               <input
                 type="text"
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Tagline</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Tagline</label>
               <input
                 type="text"
                 value={form.tagline}
                 onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Duration (Days) *
               </label>
               <input
@@ -292,11 +292,11 @@ export function AdminPlans({ currency }: { currency: string }) {
                 required
                 value={form.durationDays}
                 onChange={(e) => setForm({ ...form, durationDays: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Price ({currency}) *
               </label>
               <input
@@ -306,12 +306,12 @@ export function AdminPlans({ currency }: { currency: string }) {
                 required
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
               Features (one per line)
             </label>
             <textarea
@@ -319,10 +319,10 @@ export function AdminPlans({ currency }: { currency: string }) {
               value={form.features}
               onChange={(e) => setForm({ ...form, features: e.target.value })}
               placeholder="Unlimited floor access&#10;Assigned workout split"
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
-          <div className="flex flex-wrap gap-6 text-sm text-[#C4CBC9]">
+          <div className="flex flex-wrap gap-6 text-sm text-[#D4D4D8]">
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -340,18 +340,18 @@ export function AdminPlans({ currency }: { currency: string }) {
               Plan active for enrollment
             </label>
           </div>
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-sm text-[#C4CBC9] bg-[#101314] border border-[#2A3134] rounded-lg cursor-pointer hover:border-[#424B4F]"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm text-[#D4D4D8] bg-[#090909] border border-[#292929] rounded-lg cursor-pointer hover:border-[#3F3F46]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer transition-colors"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer transition-colors"
             >
               {busy ? 'Saving...' : 'Save Plan'}
             </button>
@@ -369,12 +369,12 @@ export function AdminPlans({ currency }: { currency: string }) {
       >
         <form onSubmit={handleAssign} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Member *</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Member *</label>
             <select
               required
               value={assignForm.memberId}
               onChange={(e) => setAssignForm({ ...assignForm, memberId: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             >
               <option value="">Choose member...</option>
               {members.map((m) => (
@@ -386,12 +386,12 @@ export function AdminPlans({ currency }: { currency: string }) {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Plan *</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Plan *</label>
               <select
                 required
                 value={assignForm.planId}
                 onChange={(e) => setAssignForm({ ...assignForm, planId: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               >
                 <option value="">Choose plan...</option>
                 {plans.map((p) => (
@@ -402,23 +402,23 @@ export function AdminPlans({ currency }: { currency: string }) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Start Date *</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Start Date *</label>
               <input
                 type="date"
                 required
                 value={assignForm.startDate}
                 onChange={(e) => setAssignForm({ ...assignForm, startDate: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Payment Method</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Payment Method</label>
               <select
                 value={assignForm.paymentMethod}
                 onChange={(e) => setAssignForm({ ...assignForm, paymentMethod: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               >
                 <option value="Cash">Cash</option>
                 <option value="UPI">UPI</option>
@@ -426,11 +426,11 @@ export function AdminPlans({ currency }: { currency: string }) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Payment Status</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Payment Status</label>
               <select
                 value={assignForm.paymentStatus}
                 onChange={(e) => setAssignForm({ ...assignForm, paymentStatus: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               >
                 <option value="Completed">Completed (Activate Now)</option>
                 <option value="Pending">Pending Verification</option>
@@ -438,27 +438,27 @@ export function AdminPlans({ currency }: { currency: string }) {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Notes</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Notes</label>
             <input
               type="text"
               value={assignForm.notes}
               onChange={(e) => setAssignForm({ ...assignForm, notes: e.target.value })}
               placeholder="Renewal or front-desk receipt note"
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={() => setAssignOpen(false)}
-              className="px-4 py-2 text-sm text-[#C4CBC9] bg-[#101314] border border-[#2A3134] rounded-lg cursor-pointer hover:border-[#424B4F]"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm text-[#D4D4D8] bg-[#090909] border border-[#292929] rounded-lg cursor-pointer hover:border-[#3F3F46]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer transition-colors"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer transition-colors"
             >
               {busy ? 'Processing...' : 'Confirm Assignment'}
             </button>

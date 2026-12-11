@@ -2,7 +2,13 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { Router } from 'express';
-import { addDaysToIsoDate, getDb, syncExpiredSubscriptions, syncTrainerForPlan } from '../db.ts';
+import {
+  addDaysToIsoDate,
+  generateUniqueInviteCode,
+  getDb,
+  syncExpiredSubscriptions,
+  syncTrainerForPlan,
+} from '../db.ts';
 import {
   hashPassword,
   requireAdmin,
@@ -13,14 +19,64 @@ import {
 import {
   generateReceiptNumber,
   generateTransactionRef,
-  isValidEmail,
   sanitizeImageInput,
   sanitizeVideoInput,
   saveUploadedVideoBuffer,
+  verifyEmailAddress,
 } from '../utils.ts';
+import { isEmailDeliveryConfigured, sendEmail } from '../mailer.ts';
 
 export const adminRouter = Router();
 adminRouter.use(requireAuth, requireAdmin);
+
+const OFFLINE_EMAIL_SUFFIX = '@offline.fitgarage.local';
+
+function maskInternalEmail(email: string | null | undefined): string {
+  if (!email) return '';
+  return email.endsWith(OFFLINE_EMAIL_SUFFIX) ? '' : email;
+}
+
+function normalizePhoneInput(raw: unknown): { ok: true; phone: string } | { ok: false; error: string } {
+  const trimmed = String(raw ?? '').trim();
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length === 10) {
+    return { ok: true, phone: `+91 ${digits.slice(0, 5)} ${digits.slice(5)}` };
+  }
+  if (digits.length === 12 && digits.startsWith('91')) {
+    const local = digits.slice(2);
+    return { ok: true, phone: `+91 ${local.slice(0, 5)} ${local.slice(5)}` };
+  }
+  if (digits.length >= 10 && digits.length <= 15) {
+    return { ok: true, phone: trimmed.startsWith('+') ? trimmed : `+${digits}` };
+  }
+  return {
+    ok: false,
+    error: 'Please enter a valid 10-digit +91 phone number.',
+  };
+}
+
+async function sendMemberInviteEmail(params: {
+  email: string;
+  fullName: string;
+  memberCode: string;
+  inviteCode: string;
+}): Promise<void> {
+  const safeName = params.fullName.replace(/[<>&"]/g, '');
+  await sendEmail({
+    to: params.email,
+    subject: `Fit Garage — Your Member Activation Code (${params.inviteCode})`,
+    text: `Hi ${params.fullName},\n\nYou have been registered for online portal access at Fit Garage (${params.memberCode}).\n\nSingle-Use Invite Code: ${params.inviteCode}\n\nOpen Fit Garage -> Member Login -> Activate Account, enter your Invite Code and email/phone, verify the 6-digit email OTP, and set your password to check your plans and payment receipts.`,
+    html: `<div style="font-family:Arial,sans-serif;background:#090909;color:#F5F5F5;padding:24px;border-radius:8px;max-width:520px;">
+      <h2 style="margin:0 0 12px;color:#E50914;">Welcome to Fit Garage</h2>
+      <p style="margin:0 0 14px;color:#D4D4D8;">Hi ${safeName}, your membership profile (<strong>${params.memberCode}</strong>) is ready for online portal activation.</p>
+      <div style="background:#171719;border:1px solid #292929;border-radius:8px;padding:14px 18px;margin-bottom:16px;">
+        <div style="font-size:12px;color:#A1A1AA;margin-bottom:4px;">Single-Use Invite Code</div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:4px;font-family:monospace;color:#E50914;">${params.inviteCode}</div>
+      </div>
+      <p style="margin:0;font-size:13px;color:#D4D4D8;">Go to <strong>Member Login &rarr; Activate Account</strong> on Fit Garage, enter this Invite Code with your email or phone number, complete email verification, and set your password.</p>
+    </div>`,
+  });
+}
 
 // 1. Dashboard Analytics (Real SQL aggregates)
 adminRouter.get('/dashboard', (_req, res) => {
@@ -120,20 +176,22 @@ adminRouter.get('/dashboard', (_req, res) => {
     )
     .all();
 
-  const recentRegistrations = db
-    .prepare(
-      `SELECT m.id, m.member_code, u.full_name, u.email, m.phone, m.status, m.created_at
-       FROM member_profiles m
-       JOIN users u ON u.id = m.user_id
-       ORDER BY m.created_at DESC
-       LIMIT 5`
-    )
-    .all();
+  const recentRegistrations = (
+    db
+      .prepare(
+        `SELECT m.id, m.member_code, u.full_name, u.email, m.phone, m.photo_url, m.account_type, m.status, m.created_at
+         FROM member_profiles m
+         JOIN users u ON u.id = m.user_id
+         ORDER BY m.created_at DESC
+         LIMIT 5`
+      )
+      .all() as any[]
+  ).map((r) => ({ ...r, email: maskInternalEmail(r.email) }));
 
   const recentPayments = db
     .prepare(
       `SELECT p.id, p.amount, p.method, p.status, p.receipt_number, p.paid_at,
-              u.full_name as member_name, m.member_code, mp.name as plan_name
+              u.full_name as member_name, m.member_code, m.photo_url as member_photo_url, mp.name as plan_name
        FROM payments p
        JOIN member_profiles m ON m.id = p.member_id
        JOIN users u ON u.id = m.user_id
@@ -184,20 +242,28 @@ adminRouter.get('/members', (req, res) => {
   };
   const orderCol = allowedSorts[sortBy] ?? 'm.created_at';
 
-  const rows = db
-    .prepare(
-      `SELECT m.id, m.user_id, m.member_code, u.full_name, u.email, m.phone,
-              m.date_of_birth, m.gender, m.address, m.photo_url, m.status, m.created_at,
-              (SELECT ms.status FROM member_subscriptions ms WHERE ms.member_id = m.id ORDER BY CASE ms.status WHEN 'Active' THEN 0 WHEN 'Suspended' THEN 1 WHEN 'Expired' THEN 2 ELSE 3 END, ms.id DESC LIMIT 1) as subscription_status,
-              (SELECT ms.expiry_date FROM member_subscriptions ms WHERE ms.member_id = m.id ORDER BY CASE ms.status WHEN 'Active' THEN 0 WHEN 'Suspended' THEN 1 WHEN 'Expired' THEN 2 ELSE 3 END, ms.id DESC LIMIT 1) as expiry_date,
-              (SELECT mp.name FROM member_subscriptions ms JOIN membership_plans mp ON mp.id = ms.plan_id WHERE ms.member_id = m.id ORDER BY CASE ms.status WHEN 'Active' THEN 0 WHEN 'Suspended' THEN 1 WHEN 'Expired' THEN 2 ELSE 3 END, ms.id DESC LIMIT 1) as plan_name,
-              (SELECT tp.id FROM trainer_assignments ta JOIN trainer_profiles tp ON tp.id = ta.trainer_id WHERE ta.member_id = m.id AND ta.is_active = 1 ORDER BY ta.id DESC LIMIT 1) as trainer_id,
-              (SELECT tp.full_name FROM trainer_assignments ta JOIN trainer_profiles tp ON tp.id = ta.trainer_id WHERE ta.member_id = m.id AND ta.is_active = 1 ORDER BY ta.id DESC LIMIT 1) as trainer_name
-       FROM member_profiles m
-       JOIN users u ON u.id = m.user_id
-       ORDER BY ${orderCol} ${sortDir}`
-    )
-    .all() as any[];
+  const rows = (
+    db
+      .prepare(
+        `SELECT m.id, m.user_id, m.member_code, u.full_name, u.email, u.email_verified, m.phone,
+                m.date_of_birth, m.gender, m.address, m.photo_url, m.account_type, m.status, m.created_at,
+                (SELECT ms.status FROM member_subscriptions ms WHERE ms.member_id = m.id ORDER BY CASE ms.status WHEN 'Active' THEN 0 WHEN 'Suspended' THEN 1 WHEN 'Expired' THEN 2 ELSE 3 END, ms.id DESC LIMIT 1) as subscription_status,
+                (SELECT ms.expiry_date FROM member_subscriptions ms WHERE ms.member_id = m.id ORDER BY CASE ms.status WHEN 'Active' THEN 0 WHEN 'Suspended' THEN 1 WHEN 'Expired' THEN 2 ELSE 3 END, ms.id DESC LIMIT 1) as expiry_date,
+                (SELECT mp.name FROM member_subscriptions ms JOIN membership_plans mp ON mp.id = ms.plan_id WHERE ms.member_id = m.id ORDER BY CASE ms.status WHEN 'Active' THEN 0 WHEN 'Suspended' THEN 1 WHEN 'Expired' THEN 2 ELSE 3 END, ms.id DESC LIMIT 1) as plan_name,
+                (SELECT tp.id FROM trainer_assignments ta JOIN trainer_profiles tp ON tp.id = ta.trainer_id WHERE ta.member_id = m.id AND ta.is_active = 1 ORDER BY ta.id DESC LIMIT 1) as trainer_id,
+                (SELECT tp.full_name FROM trainer_assignments ta JOIN trainer_profiles tp ON tp.id = ta.trainer_id WHERE ta.member_id = m.id AND ta.is_active = 1 ORDER BY ta.id DESC LIMIT 1) as trainer_name,
+                (SELECT mi.invite_code FROM member_invites mi WHERE mi.member_id = m.id ORDER BY mi.id DESC LIMIT 1) as invite_code,
+                (SELECT mi.status FROM member_invites mi WHERE mi.member_id = m.id ORDER BY mi.id DESC LIMIT 1) as invite_status,
+                (SELECT mi.expires_at FROM member_invites mi WHERE mi.member_id = m.id ORDER BY mi.id DESC LIMIT 1) as invite_expires_at
+         FROM member_profiles m
+         JOIN users u ON u.id = m.user_id
+         ORDER BY ${orderCol} ${sortDir}`
+      )
+      .all() as any[]
+  ).map((r) => ({
+    ...r,
+    email: maskInternalEmail(r.email),
+  }));
 
   const filtered = rows.filter((r) => {
     const matchesQ =
@@ -221,7 +287,14 @@ adminRouter.get('/members', (req, res) => {
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const items = filtered.slice((page - 1) * limit, page * limit);
 
-  res.json({ items, total, page, limit, totalPages });
+  res.json({
+    items,
+    total,
+    page,
+    limit,
+    totalPages,
+    emailDeliveryConfigured: isEmailDeliveryConfigured(),
+  });
 });
 
 adminRouter.get('/members/:id', (req, res) => {
@@ -231,17 +304,19 @@ adminRouter.get('/members/:id', (req, res) => {
 
   const member = db
     .prepare(
-      `SELECT m.*, u.full_name, u.email
+      `SELECT m.*, u.full_name, u.email, u.email_verified, u.email_verified_at,
+              (u.password_hash != '!PENDING_ACTIVATION!' AND u.password_hash != '!OFFLINE_MEMBER!') as has_password
        FROM member_profiles m
        JOIN users u ON u.id = m.user_id
        WHERE m.id = ?`
     )
-    .get(memberId);
+    .get(memberId) as any;
 
   if (!member) {
     res.status(404).json({ error: 'Member not found.' });
     return;
   }
+  member.email = maskInternalEmail(member.email);
 
   const subscriptions = db
     .prepare(
@@ -289,71 +364,151 @@ adminRouter.get('/members/:id', (req, res) => {
     )
     .all(memberId);
 
-  res.json({ member, subscriptions, payments, attendance, assignedTrainer, assignedWorkouts });
+  const activeInvite = db
+    .prepare(
+      `SELECT id, invite_code, status, expires_at, used_at, created_at
+       FROM member_invites
+       WHERE member_id = ?
+       ORDER BY id DESC
+       LIMIT 1`
+    )
+    .get(memberId);
+
+  res.json({
+    member,
+    subscriptions,
+    payments,
+    attendance,
+    assignedTrainer,
+    assignedWorkouts,
+    activeInvite: activeInvite ?? null,
+    emailDeliveryConfigured: isEmailDeliveryConfigured(),
+  });
 });
 
-adminRouter.post('/members', (req, res) => {
+adminRouter.post('/members', async (req, res) => {
   const {
     fullName,
     email,
-    password,
     phone,
     dateOfBirth,
     gender,
     address,
     emergencyContact,
-    status,
     planId,
     paymentMethod,
+    accountType,
+    isOffline: rawIsOffline,
   } = req.body ?? {};
 
+  const isOffline = accountType === 'offline' || Boolean(rawIsOffline);
   const cleanName = String(fullName ?? '').trim();
-  const cleanEmail = String(email ?? '').trim().toLowerCase();
-  const rawPass = String(password ?? '');
+  let cleanPhone = String(phone ?? '').trim();
 
   if (cleanName.length < 2) {
     res.status(400).json({ error: 'Full name is required.' });
     return;
   }
-  if (!isValidEmail(cleanEmail)) {
-    res.status(400).json({ error: 'Valid email is required.' });
-    return;
-  }
-  if (rawPass.length < 8) {
-    res.status(400).json({ error: 'Initial member password must be at least 8 characters.' });
-    return;
-  }
 
   const db = getDb();
-  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
-  if (existing) {
-    res.status(409).json({ error: 'Email is already registered.' });
-    return;
+  const rawEmail = String(email ?? '').trim();
+  let cleanEmail = '';
+
+  if (isOffline) {
+    const phoneCheck = normalizePhoneInput(cleanPhone);
+    if (!phoneCheck.ok) {
+      res.status(400).json({ error: phoneCheck.error });
+      return;
+    }
+    cleanPhone = phoneCheck.phone;
+
+    const pId = Number(planId);
+    const selectedPlan = pId
+      ? (db.prepare('SELECT id FROM membership_plans WHERE id = ?').get(pId) as
+          | { id: number }
+          | undefined)
+      : undefined;
+    if (!selectedPlan) {
+      res.status(400).json({ error: 'Please select a membership plan for the offline member.' });
+      return;
+    }
+
+    if (rawEmail) {
+      const emailCheck = await verifyEmailAddress(rawEmail);
+      if (!emailCheck.ok) {
+        res.status(400).json({ error: emailCheck.error });
+        return;
+      }
+      const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(emailCheck.email);
+      if (existing) {
+        res.status(409).json({ error: 'Email is already registered.' });
+        return;
+      }
+      cleanEmail = emailCheck.email;
+    } else {
+      cleanEmail = `offline-${crypto.randomUUID()}${OFFLINE_EMAIL_SUFFIX}`;
+    }
+  } else {
+    const emailCheck = await verifyEmailAddress(rawEmail);
+    if (!emailCheck.ok) {
+      res.status(400).json({ error: emailCheck.error });
+      return;
+    }
+    cleanEmail = emailCheck.email;
+
+    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+    if (existing) {
+      res.status(409).json({ error: 'Email is already registered.' });
+      return;
+    }
+  }
+
+  let safePhoto = '';
+  if (req.body?.photoUrl !== undefined && String(req.body.photoUrl).trim() !== '') {
+    try {
+      safePhoto = sanitizeImageInput(req.body.photoUrl);
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Invalid profile photo.' });
+      return;
+    }
   }
 
   const userRes = db
     .prepare(`INSERT INTO users (email, password_hash, role, full_name) VALUES (?, ?, 'Member', ?)`)
-    .run(cleanEmail, hashPassword(rawPass), cleanName);
+    .run(cleanEmail, isOffline ? '!OFFLINE_MEMBER!' : '!PENDING_ACTIVATION!', cleanName);
   const userId = Number(userRes.lastInsertRowid);
   const memberCode = `FG-${1000 + userId}`;
 
-  const allowedStatus = ['Active', 'Suspended', 'Inactive'].includes(status) ? status : 'Active';
   const profileRes = db
     .prepare(
-      `INSERT INTO member_profiles (user_id, member_code, phone, date_of_birth, gender, address, emergency_contact, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO member_profiles (user_id, member_code, phone, date_of_birth, gender, address, emergency_contact, photo_url, account_type, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       userId,
       memberCode,
-      String(phone ?? '').trim(),
+      cleanPhone,
       String(dateOfBirth ?? '').trim(),
       String(gender ?? 'Prefer not to say').trim(),
       String(address ?? '').trim(),
       String(emergencyContact ?? '').trim(),
-      allowedStatus
+      safePhoto,
+      isOffline ? 'offline' : 'online',
+      isOffline ? 'Offline' : 'Pending Activation'
     );
   const memberId = Number(profileRes.lastInsertRowid);
+
+  let inviteCode: string | null = null;
+  let expiresAt: string | null = null;
+
+  if (!isOffline) {
+    inviteCode = generateUniqueInviteCode(db);
+    expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    db.prepare(
+      `INSERT INTO member_invites (member_id, invite_code, status, expires_at)
+       VALUES (?, ?, 'Unused', ?)`
+    ).run(memberId, inviteCode, expiresAt);
+  }
 
   if (planId) {
     const plan = db
@@ -380,52 +535,132 @@ adminRouter.post('/members', (req, res) => {
         method,
         generateTransactionRef(),
         generateReceiptNumber(),
-        `${plan.name} enrollment by Admin`
+        `${plan.name} ${isOffline ? 'offline enrollment' : 'pre-registered'} by Admin`
       );
       syncTrainerForPlan(db, memberId, plan.name);
     }
   }
 
-  res.status(201).json({ id: memberId, memberCode, message: 'Member created successfully.' });
+  let inviteEmailSent = false;
+  if (!isOffline && inviteCode && isEmailDeliveryConfigured()) {
+    try {
+      await sendMemberInviteEmail({
+        email: cleanEmail,
+        fullName: cleanName,
+        memberCode,
+        inviteCode,
+      });
+      inviteEmailSent = true;
+    } catch {
+      inviteEmailSent = false;
+    }
+  }
+
+  res.status(201).json({
+    id: memberId,
+    memberCode,
+    accountType: isOffline ? 'offline' : 'online',
+    status: isOffline ? 'Offline' : 'Pending Activation',
+    inviteCode,
+    expiresAt,
+    inviteEmailSent,
+    emailDeliveryConfigured: isEmailDeliveryConfigured(),
+    message: isOffline
+      ? 'Offline member added to roster.'
+      : 'Member pre-registered with Pending Activation status.',
+  });
 });
 
-adminRouter.put('/members/:id', (req, res) => {
+adminRouter.put('/members/:id', async (req, res) => {
   const memberId = Number(req.params.id);
-  const { fullName, email, phone, dateOfBirth, gender, address, emergencyContact } = req.body ?? {};
+  const { fullName, email, phone, dateOfBirth, gender, address, emergencyContact, photoUrl } =
+    req.body ?? {};
 
   const db = getDb();
   const existing = db
-    .prepare('SELECT m.id, m.user_id FROM member_profiles m WHERE m.id = ?')
-    .get(memberId) as { id: number; user_id: number } | undefined;
+    .prepare(
+      `SELECT m.id, m.user_id, m.photo_url, m.account_type, u.email as current_email
+       FROM member_profiles m
+       JOIN users u ON u.id = m.user_id
+       WHERE m.id = ?`
+    )
+    .get(memberId) as
+    | {
+        id: number;
+        user_id: number;
+        photo_url: string;
+        account_type: 'online' | 'offline';
+        current_email: string;
+      }
+    | undefined;
 
   if (!existing) {
     res.status(404).json({ error: 'Member not found.' });
     return;
   }
 
+  let safePhoto = existing.photo_url;
+  if (photoUrl !== undefined) {
+    try {
+      safePhoto = sanitizeImageInput(photoUrl);
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Invalid profile photo.' });
+      return;
+    }
+  }
+
   const cleanName = String(fullName ?? '').trim();
-  const cleanEmail = String(email ?? '').trim().toLowerCase();
-  if (cleanName.length < 2 || !isValidEmail(cleanEmail)) {
-    res.status(400).json({ error: 'Valid name and email are required.' });
+  const rawEmail = String(email ?? '').trim().toLowerCase();
+  if (cleanName.length < 2) {
+    res.status(400).json({ error: 'Valid full name is required.' });
     return;
+  }
+
+  let nextEmail = existing.current_email;
+  let emailChanged = false;
+
+  if (existing.account_type === 'offline' && rawEmail === '') {
+    nextEmail = existing.current_email.endsWith(OFFLINE_EMAIL_SUFFIX)
+      ? existing.current_email
+      : `offline-${crypto.randomUUID()}${OFFLINE_EMAIL_SUFFIX}`;
+    emailChanged = nextEmail !== existing.current_email;
+  } else {
+    emailChanged = rawEmail !== existing.current_email.toLowerCase();
+    if (emailChanged) {
+      const emailCheck = await verifyEmailAddress(rawEmail);
+      if (!emailCheck.ok) {
+        res.status(400).json({ error: emailCheck.error });
+        return;
+      }
+      nextEmail = emailCheck.email;
+    } else {
+      nextEmail = rawEmail;
+    }
   }
 
   const dup = db
     .prepare('SELECT id FROM users WHERE email = ? AND id != ?')
-    .get(cleanEmail, existing.user_id);
+    .get(nextEmail, existing.user_id);
   if (dup) {
     res.status(409).json({ error: 'Another account already uses this email.' });
     return;
   }
 
-  db.prepare(`UPDATE users SET full_name = ?, email = ?, updated_at = datetime('now') WHERE id = ?`).run(
-    cleanName,
-    cleanEmail,
-    existing.user_id
-  );
+  if (emailChanged) {
+    db.prepare(
+      `UPDATE users
+       SET full_name = ?, email = ?, email_verified = 0, email_verified_at = NULL, updated_at = datetime('now')
+       WHERE id = ?`
+    ).run(cleanName, nextEmail, existing.user_id);
+  } else {
+    db.prepare(`UPDATE users SET full_name = ?, updated_at = datetime('now') WHERE id = ?`).run(
+      cleanName,
+      existing.user_id
+    );
+  }
   db.prepare(
     `UPDATE member_profiles
-     SET phone = ?, date_of_birth = ?, gender = ?, address = ?, emergency_contact = ?, updated_at = datetime('now')
+     SET phone = ?, date_of_birth = ?, gender = ?, address = ?, emergency_contact = ?, photo_url = ?, updated_at = datetime('now')
      WHERE id = ?`
   ).run(
     String(phone ?? '').trim(),
@@ -433,24 +668,165 @@ adminRouter.put('/members/:id', (req, res) => {
     String(gender ?? 'Prefer not to say').trim(),
     String(address ?? '').trim(),
     String(emergencyContact ?? '').trim(),
+    safePhoto,
     memberId
   );
 
   res.json({ message: 'Member details updated.' });
 });
 
+adminRouter.post('/members/:id/enable-online', async (req, res) => {
+  const memberId = Number(req.params.id);
+  const rawEmail = String(req.body?.email ?? '').trim();
+
+  const emailCheck = await verifyEmailAddress(rawEmail);
+  if (!emailCheck.ok) {
+    res.status(400).json({ error: emailCheck.error });
+    return;
+  }
+  const cleanEmail = emailCheck.email;
+
+  const db = getDb();
+  const member = db
+    .prepare(
+      `SELECT m.id, m.user_id, m.member_code, m.account_type, m.status, u.full_name
+       FROM member_profiles m
+       JOIN users u ON u.id = m.user_id
+       WHERE m.id = ?`
+    )
+    .get(memberId) as
+    | {
+        id: number;
+        user_id: number;
+        member_code: string;
+        account_type: 'online' | 'offline';
+        status: string;
+        full_name: string;
+      }
+    | undefined;
+
+  if (!member) {
+    res.status(404).json({ error: 'Member not found.' });
+    return;
+  }
+
+  if (member.account_type !== 'offline' && member.status !== 'Offline') {
+    res.status(400).json({ error: 'This member already has online access enabled.' });
+    return;
+  }
+
+  const dup = db
+    .prepare('SELECT id FROM users WHERE email = ? AND id != ?')
+    .get(cleanEmail, member.user_id);
+  if (dup) {
+    res.status(409).json({ error: 'Another account already uses this email address.' });
+    return;
+  }
+
+  const inviteCode = generateUniqueInviteCode(db);
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  try {
+    db.exec('BEGIN IMMEDIATE;');
+    db.prepare(
+      `UPDATE users
+       SET email = ?, password_hash = '!PENDING_ACTIVATION!', email_verified = 0, email_verified_at = NULL, updated_at = datetime('now')
+       WHERE id = ?`
+    ).run(cleanEmail, member.user_id);
+
+    db.prepare(
+      `UPDATE member_profiles
+       SET account_type = 'online', status = 'Pending Activation', updated_at = datetime('now')
+       WHERE id = ?`
+    ).run(memberId);
+
+    db.prepare(
+      `UPDATE member_invites SET status = 'Revoked' WHERE member_id = ? AND status = 'Unused'`
+    ).run(memberId);
+
+    db.prepare(
+      `INSERT INTO member_invites (member_id, invite_code, status, expires_at)
+       VALUES (?, ?, 'Unused', ?)`
+    ).run(memberId, inviteCode, expiresAt);
+    db.exec('COMMIT;');
+  } catch {
+    try {
+      db.exec('ROLLBACK;');
+    } catch {
+      // ignore rollback errors
+    }
+    res.status(500).json({ error: 'Unable to enable online access right now.' });
+    return;
+  }
+
+  let inviteEmailSent = false;
+  if (isEmailDeliveryConfigured()) {
+    try {
+      await sendMemberInviteEmail({
+        email: cleanEmail,
+        fullName: member.full_name,
+        memberCode: member.member_code,
+        inviteCode,
+      });
+      inviteEmailSent = true;
+    } catch {
+      inviteEmailSent = false;
+    }
+  }
+
+  res.json({
+    inviteCode,
+    expiresAt,
+    email: cleanEmail,
+    inviteEmailSent,
+    emailDeliveryConfigured: isEmailDeliveryConfigured(),
+    message: inviteEmailSent
+      ? `Online access enabled and activation invite emailed to ${cleanEmail}.`
+      : `Online access enabled. Share Invite Code ${inviteCode} with ${member.full_name} to complete activation.`,
+  });
+});
+
 adminRouter.patch('/members/:id/status', (req, res) => {
   const memberId = Number(req.params.id);
   const nextStatus = String(req.body?.status ?? '');
-  if (!['Active', 'Suspended', 'Inactive'].includes(nextStatus)) {
-    res.status(400).json({ error: 'Status must be Active, Suspended, or Inactive.' });
+  if (!['Active', 'Pending Activation', 'Offline', 'Suspended', 'Inactive'].includes(nextStatus)) {
+    res.status(400).json({
+      error: 'Status must be Active, Pending Activation, Offline, Suspended, or Inactive.',
+    });
     return;
   }
 
   const db = getDb();
-  const member = db.prepare('SELECT id FROM member_profiles WHERE id = ?').get(memberId);
+  const member = db
+    .prepare(
+      `SELECT m.id, m.account_type, u.password_hash
+       FROM member_profiles m
+       JOIN users u ON u.id = m.user_id
+       WHERE m.id = ?`
+    )
+    .get(memberId) as
+    | { id: number; account_type: 'online' | 'offline'; password_hash: string }
+    | undefined;
   if (!member) {
     res.status(404).json({ error: 'Member not found.' });
+    return;
+  }
+
+  if (
+    nextStatus === 'Active' &&
+    (member.account_type === 'offline' || member.password_hash === '!OFFLINE_MEMBER!')
+  ) {
+    res.status(400).json({
+      error: 'This member is offline. Use Enable Online Access first so they can set a password.',
+    });
+    return;
+  }
+
+  if (nextStatus === 'Active' && member.password_hash === '!PENDING_ACTIVATION!') {
+    res.status(400).json({
+      error:
+        'Member has not set a password yet. Share their invite code so they can activate their account.',
+    });
     return;
   }
 
@@ -464,7 +840,7 @@ adminRouter.patch('/members/:id/status', (req, res) => {
       `UPDATE member_subscriptions SET status = 'Suspended', updated_at = datetime('now')
        WHERE member_id = ? AND status = 'Active'`
     ).run(memberId);
-  } else if (nextStatus === 'Active') {
+  } else if (nextStatus === 'Active' || nextStatus === 'Offline') {
     const today = new Date().toISOString().slice(0, 10);
     db.prepare(
       `UPDATE member_subscriptions SET status = 'Active', updated_at = datetime('now')
@@ -473,6 +849,149 @@ adminRouter.patch('/members/:id/status', (req, res) => {
   }
 
   res.json({ message: `Member status updated to ${nextStatus}.` });
+});
+
+adminRouter.post('/members/:id/invite/regenerate', (req, res) => {
+  const memberId = Number(req.params.id);
+  const db = getDb();
+  const member = db
+    .prepare(
+      `SELECT m.id, m.status, m.account_type, u.password_hash
+       FROM member_profiles m
+       JOIN users u ON u.id = m.user_id
+       WHERE m.id = ?`
+    )
+    .get(memberId) as
+    | { id: number; status: string; account_type: 'online' | 'offline'; password_hash: string }
+    | undefined;
+
+  if (!member) {
+    res.status(404).json({ error: 'Member not found.' });
+    return;
+  }
+
+  if (member.account_type === 'offline' || member.status === 'Offline') {
+    res.status(400).json({
+      error: 'This is an offline member. Use Enable Online Access first.',
+    });
+    return;
+  }
+
+  if (member.password_hash !== '!PENDING_ACTIVATION!' && member.status === 'Active') {
+    res.status(400).json({
+      error: 'This member account is already activated. Use Password Reset Token instead.',
+    });
+    return;
+  }
+
+  db.prepare(`UPDATE member_invites SET status = 'Revoked' WHERE member_id = ? AND status = 'Unused'`).run(
+    memberId
+  );
+
+  const inviteCode = generateUniqueInviteCode(db);
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  db.prepare(
+    `INSERT INTO member_invites (member_id, invite_code, status, expires_at)
+     VALUES (?, ?, 'Unused', ?)`
+  ).run(memberId, inviteCode, expiresAt);
+
+  if (member.status !== 'Pending Activation') {
+    db.prepare(
+      `UPDATE member_profiles SET status = 'Pending Activation', updated_at = datetime('now') WHERE id = ?`
+    ).run(memberId);
+  }
+
+  res.status(201).json({
+    inviteCode,
+    expiresAt,
+    status: 'Unused',
+    message: 'New invite code generated.',
+  });
+});
+
+adminRouter.post('/members/:id/invite/revoke', (req, res) => {
+  const memberId = Number(req.params.id);
+  const db = getDb();
+  const member = db.prepare('SELECT id FROM member_profiles WHERE id = ?').get(memberId);
+  if (!member) {
+    res.status(404).json({ error: 'Member not found.' });
+    return;
+  }
+
+  const result = db
+    .prepare(`UPDATE member_invites SET status = 'Revoked' WHERE member_id = ? AND status = 'Unused'`)
+    .run(memberId);
+
+  if (result.changes === 0) {
+    res.status(400).json({ error: 'No unused invite code found to revoke.' });
+    return;
+  }
+
+  res.json({ message: 'Unused invite code revoked.' });
+});
+
+adminRouter.post('/members/:id/invite/send-email', async (req, res) => {
+  if (!isEmailDeliveryConfigured()) {
+    res.status(400).json({
+      error:
+        'Email delivery is not configured on the server yet. Add SMTP or Resend credentials in Settings -> Secrets, or copy the invite code to share manually.',
+    });
+    return;
+  }
+
+  const memberId = Number(req.params.id);
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT m.id, m.member_code, m.account_type, u.full_name, u.email,
+              (SELECT mi.invite_code FROM member_invites mi WHERE mi.member_id = m.id AND mi.status = 'Unused' ORDER BY mi.id DESC LIMIT 1) as invite_code
+       FROM member_profiles m
+       JOIN users u ON u.id = m.user_id
+       WHERE m.id = ?`
+    )
+    .get(memberId) as
+    | {
+        id: number;
+        member_code: string;
+        account_type: 'online' | 'offline';
+        full_name: string;
+        email: string;
+        invite_code: string | null;
+      }
+    | undefined;
+
+  if (!row) {
+    res.status(404).json({ error: 'Member not found.' });
+    return;
+  }
+  if (row.account_type === 'offline' || row.email.endsWith(OFFLINE_EMAIL_SUFFIX)) {
+    res.status(400).json({
+      error: 'This is an offline member. Use Enable Online Access first.',
+    });
+    return;
+  }
+  if (!row.invite_code) {
+    res.status(400).json({
+      error: 'No active unused invite code found for this member. Generate a new invite first.',
+    });
+    return;
+  }
+
+  try {
+    await sendMemberInviteEmail({
+      email: row.email,
+      fullName: row.full_name,
+      memberCode: row.member_code,
+      inviteCode: row.invite_code,
+    });
+  } catch {
+    res.status(502).json({
+      error: 'Failed to send invite email. Check your SMTP/Resend configuration or copy the invite code manually.',
+    });
+    return;
+  }
+
+  res.json({ message: `Activation invite emailed to ${row.email}.` });
 });
 
 adminRouter.delete('/members/:id', (req, res) => {
@@ -494,10 +1013,16 @@ adminRouter.post('/members/:id/reset-token', (req, res) => {
   const memberId = Number(req.params.id);
   const db = getDb();
   const row = db
-    .prepare('SELECT user_id FROM member_profiles WHERE id = ?')
-    .get(memberId) as { user_id: number } | undefined;
+    .prepare('SELECT user_id, account_type, status FROM member_profiles WHERE id = ?')
+    .get(memberId) as
+    | { user_id: number; account_type: 'online' | 'offline'; status: string }
+    | undefined;
   if (!row) {
     res.status(404).json({ error: 'Member not found.' });
+    return;
+  }
+  if (row.account_type === 'offline' || row.status === 'Offline') {
+    res.status(400).json({ error: 'This is an offline member. Use Enable Online Access first.' });
     return;
   }
 
@@ -688,9 +1213,10 @@ adminRouter.post('/subscriptions/assign', (req, res) => {
     );
 
   if (subStatus === 'Active') {
-    db.prepare(`UPDATE member_profiles SET status = 'Active', updated_at = datetime('now') WHERE id = ?`).run(
-      mId
-    );
+    db.prepare(
+      `UPDATE member_profiles SET status = 'Active', updated_at = datetime('now')
+       WHERE id = ? AND status != 'Pending Activation'`
+    ).run(mId);
     syncTrainerForPlan(db, mId, plan.name);
   }
 
@@ -871,7 +1397,7 @@ adminRouter.get('/payments', (req, res) => {
 
   const rows = db
     .prepare(
-      `SELECT p.*, u.full_name as member_name, m.member_code, mp.name as plan_name
+      `SELECT p.*, u.full_name as member_name, m.member_code, m.photo_url as member_photo_url, mp.name as plan_name
        FROM payments p
        JOIN member_profiles m ON m.id = p.member_id
        JOIN users u ON u.id = m.user_id
@@ -1037,7 +1563,7 @@ adminRouter.get('/attendance', (req, res) => {
   const q = String(req.query.q ?? '').trim().toLowerCase();
 
   let sql = `
-    SELECT a.*, u.full_name as member_name, m.member_code
+    SELECT a.*, u.full_name as member_name, m.member_code, m.photo_url as member_photo_url
     FROM attendance_records a
     JOIN member_profiles m ON m.id = a.member_id
     JOIN users u ON u.id = m.user_id
@@ -1079,7 +1605,7 @@ adminRouter.post('/attendance/check-in', (req, res) => {
     res.status(404).json({ error: 'Member not found.' });
     return;
   }
-  if (member.status !== 'Active') {
+  if (member.status !== 'Active' && member.status !== 'Offline') {
     res.status(400).json({ error: `Cannot check in: member status is ${member.status}.` });
     return;
   }
@@ -1642,3 +2168,98 @@ adminRouter.delete('/website/videos/:id', (req, res) => {
 
   res.json({ message: 'Video reel deleted.' });
 });
+
+// 11. Administrator Team Management
+adminRouter.get('/admins', (_req, res) => {
+  const db = getDb();
+  const admins = db
+    .prepare(
+      `SELECT id, email, full_name, email_verified, created_at
+       FROM users
+       WHERE role = 'Admin'
+       ORDER BY id ASC`
+    )
+    .all();
+  res.json({ admins });
+});
+
+adminRouter.post('/admins', async (req, res) => {
+  const { fullName, email, password } = req.body ?? {};
+  const cleanName = String(fullName ?? '').trim();
+  const rawPass = String(password ?? '');
+
+  if (cleanName.length < 2) {
+    res.status(400).json({ error: 'Administrator name must be at least 2 characters.' });
+    return;
+  }
+
+  const emailCheck = await verifyEmailAddress(String(email ?? ''));
+  if (!emailCheck.ok) {
+    res.status(400).json({ error: emailCheck.error });
+    return;
+  }
+  const cleanEmail = emailCheck.email;
+
+  if (rawPass.length < 8) {
+    res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+    return;
+  }
+
+  const db = getDb();
+  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+  if (existing) {
+    res.status(409).json({ error: 'An account with this email already exists.' });
+    return;
+  }
+
+  const passwordHash = hashPassword(rawPass);
+  const result = db
+    .prepare(
+      `INSERT INTO users (email, password_hash, role, full_name, email_verified, email_verified_at)
+       VALUES (?, ?, 'Admin', ?, 1, datetime('now'))`
+    )
+    .run(cleanEmail, passwordHash, cleanName);
+
+  res.status(201).json({
+    id: Number(result.lastInsertRowid),
+    email: cleanEmail,
+    fullName: cleanName,
+    role: 'Admin',
+    message: 'Administrator account created.',
+  });
+});
+
+adminRouter.delete('/admins/:id', (req: AuthenticatedRequest, res) => {
+  const targetId = Number(req.params.id);
+  if (!Number.isInteger(targetId) || targetId <= 0) {
+    res.status(400).json({ error: 'Invalid administrator ID.' });
+    return;
+  }
+
+  if (req.authUser?.id === targetId) {
+    res.status(400).json({ error: 'You cannot remove your own active administrator account.' });
+    return;
+  }
+
+  const db = getDb();
+  const target = db
+    .prepare(`SELECT id, role FROM users WHERE id = ? AND role = 'Admin'`)
+    .get(targetId) as { id: number; role: string } | undefined;
+
+  if (!target) {
+    res.status(404).json({ error: 'Administrator account not found.' });
+    return;
+  }
+
+  const adminCount = (
+    db.prepare(`SELECT COUNT(*) as c FROM users WHERE role = 'Admin'`).get() as { c: number }
+  ).c;
+  if (adminCount <= 1) {
+    res.status(400).json({ error: 'At least one administrator account must remain active.' });
+    return;
+  }
+
+  db.prepare(`DELETE FROM users WHERE id = ? AND role = 'Admin'`).run(targetId);
+  res.json({ message: 'Administrator account removed.' });
+});
+

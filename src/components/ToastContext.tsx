@@ -53,14 +53,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               transition={{ duration: 0.2, ease: FG_EASE }}
               className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-lg border text-sm shadow-xl backdrop-blur-md ${
                 t.type === 'success'
-                  ? 'bg-gradient-to-r from-[#17211A] to-[#191E20] border-[#C7F36B]/45 text-[#F2F2EC]'
-                  : 'bg-gradient-to-r from-[#241618] to-[#191E20] border-red-700/80 text-[#F2F2EC]'
+                  ? 'bg-gradient-to-r from-[#121D15] to-[#171719] border-emerald-500/45 text-[#F5F5F5]'
+                  : 'bg-gradient-to-r from-[#260D10] to-[#171719] border-[#E50914]/70 text-[#F5F5F5]'
               }`}
             >
               {t.type === 'success' ? (
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-[#FF252F] shrink-0 mt-0.5" />
               )}
               <p className="flex-1 leading-snug">{t.message}</p>
               <button

@@ -380,7 +380,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#191E20] border border-[#2A3134] rounded-lg w-fit">
+      <div className="flex items-center gap-1 p-1 bg-[#171719] border border-[#292929] rounded-lg w-full sm:w-fit overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {[
           { id: 'settings', label: 'Gym Info & Homepage' },
           { id: 'about', label: 'About Section' },
@@ -392,8 +392,8 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
             key={item.id}
             type="button"
             onClick={() => setSection(item.id as any)}
-            className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md cursor-pointer transition-colors ${
-              section === item.id ? 'bg-[#C7F36B] text-[#101314]' : 'text-[#9DA5A8] hover:text-[#F2F2EC]'
+            className={`min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-md whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              section === item.id ? 'bg-[#E50914] text-[#F5F5F5]' : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
             }`}
           >
             {item.label}
@@ -404,135 +404,135 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
       {section === 'settings' && (
         <form
           onSubmit={handleSaveSettings}
-          className="bg-[#191E20] border border-[#2A3134] rounded-xl p-6 space-y-5"
+          className="bg-[#171719] border border-[#292929] rounded-xl p-4 sm:p-6 space-y-5"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Gym Name</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Gym Name</label>
               <input
                 type="text"
                 value={settings.gym_name || ''}
                 onChange={(e) => setSettings({ ...settings, gym_name: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Tagline</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Tagline</label>
               <input
                 type="text"
                 value={settings.tagline || ''}
                 onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Hero Headline</label>
-            <input
-              type="text"
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Hero Headline</label>
+            <textarea
+              rows={2}
               value={settings.hero_headline || ''}
               onChange={(e) => setSettings({ ...settings, hero_headline: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Hero Subtitle</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Hero Subtitle</label>
             <textarea
               rows={2}
               value={settings.hero_subtitle || ''}
               onChange={(e) => setSettings({ ...settings, hero_subtitle: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
               Homepage Announcement Banner
             </label>
             <input
               type="text"
               value={settings.announcement_text || ''}
               onChange={(e) => setSettings({ ...settings, announcement_text: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Opening Hours</label>
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Opening Hours</label>
             <input
               type="text"
               value={settings.opening_hours || ''}
               onChange={(e) => setSettings({ ...settings, opening_hours: e.target.value })}
-              className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+              className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Address</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Address</label>
               <input
                 type="text"
                 value={settings.address || ''}
                 onChange={(e) => setSettings({ ...settings, address: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Phone</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Phone</label>
               <input
                 type="text"
                 value={settings.phone || ''}
                 onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Currency Symbol</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Currency Symbol</label>
               <input
                 type="text"
                 value={settings.currency_symbol || '₹'}
                 onChange={(e) => setSettings({ ...settings, currency_symbol: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Google Maps Link</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Google Maps Link</label>
               <input
                 type="url"
                 value={settings.maps_url || ''}
                 onChange={(e) => setSettings({ ...settings, maps_url: e.target.value })}
                 placeholder="https://maps.app.goo.gl/..."
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Registration Fee</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Registration Fee</label>
               <input
                 type="number"
                 value={settings.registration_fee || '1500'}
                 onChange={(e) => setSettings({ ...settings, registration_fee: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Monthly Fee</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Monthly Fee</label>
               <input
                 type="number"
                 value={settings.monthly_fee || '500'}
                 onChange={(e) => setSettings({ ...settings, monthly_fee: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#2A3134]/80">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#292929]/80">
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Gym UPI ID (UPI QR Payments)
               </label>
               <input
@@ -540,14 +540,14 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                 value={settings.upi_id || ''}
                 onChange={(e) => setSettings({ ...settings, upi_id: e.target.value })}
                 placeholder="8811899433@ybl"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm font-mono text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm font-mono text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
-              <p className="text-[11px] text-[#7D8689] mt-1">
+              <p className="text-[11px] text-[#71717A] mt-1">
                 Members scan the dynamic QR generated for this UPI ID during checkout.
               </p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 UPI Payee Display Name
               </label>
               <input
@@ -555,7 +555,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                 value={settings.upi_payee_name || 'Fit Garage'}
                 onChange={(e) => setSettings({ ...settings, upi_payee_name: e.target.value })}
                 placeholder="Fit Garage"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
           </div>
@@ -564,7 +564,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
             <button
               type="submit"
               disabled={busy}
-              className="px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer transition-colors"
+              className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer transition-colors"
             >
               {busy ? 'Saving...' : 'Save Website Settings'}
             </button>
@@ -575,18 +575,18 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
       {section === 'about' && (
         <form onSubmit={handleSaveAbout} className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-6 bg-[#191E20] border border-[#2A3134] rounded-xl p-6 space-y-5">
+            <div className="lg:col-span-6 bg-[#171719] border border-[#292929] rounded-xl p-6 space-y-5">
               <div>
-                <h3 className="font-display text-xl font-bold uppercase text-[#F2F2EC]">
+                <h3 className="font-display text-xl font-bold uppercase text-[#F5F5F5]">
                   About Page Story & Photo
                 </h3>
-                <p className="text-xs text-[#9DA5A8] mt-1">
+                <p className="text-xs text-[#A1A1AA] mt-1">
                   Customize the headline, story text, and feature image displayed on the public About page.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+                <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                   About Page Headline
                 </label>
                 <input
@@ -595,12 +595,12 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                   value={settings.about_title || ''}
                   onChange={(e) => setSettings({ ...settings, about_title: e.target.value })}
                   placeholder="Built for Heavy Iron and Measurable Progress"
-                  className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                  className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+                <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                   About Description
                 </label>
                 <textarea
@@ -611,26 +611,26 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                     setSettings({ ...settings, about_description: e.target.value })
                   }
                   placeholder="Describe your training environment, equipment, and coaching philosophy..."
-                  className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                  className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                 />
               </div>
 
-              <div className="space-y-2.5 pt-2 border-t border-[#2A3134]">
+              <div className="space-y-2.5 pt-2 border-t border-[#292929]">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-medium text-[#9DA5A8]">
+                  <label className="text-xs font-medium text-[#A1A1AA]">
                     Feature Photo
                   </label>
                   {settings.about_image_url && (
                     <button
                       type="button"
                       onClick={() => setSettings({ ...settings, about_image_url: '' })}
-                      className="text-xs text-[#9DA5A8] hover:text-red-400 cursor-pointer"
+                      className="text-xs text-[#A1A1AA] hover:text-red-400 cursor-pointer"
                     >
                       Reset to Default
                     </button>
                   )}
                 </div>
-                <div className="aspect-[16/10] rounded-lg overflow-hidden bg-[#101314] border border-[#2A3134]">
+                <div className="aspect-[16/10] rounded-lg overflow-hidden bg-[#090909] border border-[#292929]">
                   <img
                     src={settings.about_image_url || DEFAULT_ABOUT_PHOTO}
                     alt="About section preview"
@@ -638,8 +638,8 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[#101314] border border-[#2A3134] rounded-lg text-[#F2F2EC] hover:border-[#C7F36B]/50 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#C7F36B]" />
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[#090909] border border-[#292929] rounded-lg text-[#F5F5F5] hover:border-[#E50914]/50 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#E50914]" />
                     Upload Photo
                     <input
                       type="file"
@@ -653,20 +653,20 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                     value={settings.about_image_url || ''}
                     onChange={(e) => setSettings({ ...settings, about_image_url: e.target.value })}
                     placeholder="Or paste photo URL (optional)"
-                    className="flex-1 min-w-[180px] px-3 py-1.5 bg-[#101314] border border-[#2A3134] rounded-lg text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                    className="flex-1 min-w-[180px] px-3 py-1.5 bg-[#090909] border border-[#292929] rounded-lg text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="lg:col-span-6 bg-[#191E20] border border-[#2A3134] rounded-xl p-6 flex flex-col justify-between space-y-5">
+            <div className="lg:col-span-6 bg-[#171719] border border-[#292929] rounded-xl p-6 flex flex-col justify-between space-y-5">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <h3 className="font-display text-xl font-bold uppercase text-[#F2F2EC]">
+                    <h3 className="font-display text-xl font-bold uppercase text-[#F5F5F5]">
                       Facility Standards
                     </h3>
-                    <p className="text-xs text-[#9DA5A8] mt-1">
+                    <p className="text-xs text-[#A1A1AA] mt-1">
                       Highlight key standards, equipment areas, or coaching promises shown beside your photo.
                     </p>
                   </div>
@@ -675,7 +675,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                     onClick={() =>
                       setFacilitiesList((prev) => [...prev, { title: '', detail: '' }])
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#101314] border border-[#2A3134] rounded-lg text-[#C7F36B] hover:border-[#C7F36B]/60 cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#090909] border border-[#292929] rounded-lg text-[#E50914] hover:border-[#E50914]/60 cursor-pointer shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Item
@@ -683,7 +683,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                 </div>
 
                 {facilitiesList.length === 0 ? (
-                  <div className="p-6 text-center bg-[#101314] border border-[#2A3134] rounded-lg text-xs text-[#9DA5A8]">
+                  <div className="p-6 text-center bg-[#090909] border border-[#292929] rounded-lg text-xs text-[#A1A1AA]">
                     No facility standards added yet. Click &ldquo;Add Item&rdquo; to create one.
                   </div>
                 ) : (
@@ -691,10 +691,10 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                     {facilitiesList.map((fac, idx) => (
                       <div
                         key={idx}
-                        className="p-3.5 bg-[#101314] border border-[#2A3134] rounded-lg space-y-2"
+                        className="p-3.5 bg-[#090909] border border-[#292929] rounded-lg space-y-2"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs text-[#C7F36B] font-semibold">
+                          <span className="font-mono text-xs text-[#E50914] font-semibold">
                             0{idx + 1}.
                           </span>
                           <input
@@ -706,7 +706,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                               setFacilitiesList(next);
                             }}
                             placeholder="Standard title (e.g. Heavy Iron & Power Area)"
-                            className="flex-1 px-2.5 py-1.5 bg-[#191E20] border border-[#2A3134] rounded-md text-sm font-medium text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                            className="flex-1 px-2.5 py-1.5 bg-[#171719] border border-[#292929] rounded-md text-sm font-medium text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                           />
                           <button
                             type="button"
@@ -714,7 +714,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                               setFacilitiesList((prev) => prev.filter((_, i) => i !== idx))
                             }
                             aria-label="Remove facility standard"
-                            className="p-1.5 text-[#9DA5A8] hover:text-red-400 cursor-pointer"
+                            className="p-1.5 text-[#A1A1AA] hover:text-red-400 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -728,7 +728,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                             setFacilitiesList(next);
                           }}
                           placeholder="Short description of this standard or training area..."
-                          className="w-full px-2.5 py-1.5 bg-[#191E20] border border-[#2A3134] rounded-md text-xs text-[#C4CBC9] focus:outline-none focus:border-[#C7F36B]"
+                          className="w-full px-2.5 py-1.5 bg-[#171719] border border-[#292929] rounded-md text-xs text-[#D4D4D8] focus:outline-none focus:border-[#E50914]"
                         />
                       </div>
                     ))}
@@ -736,11 +736,11 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                 )}
               </div>
 
-              <div className="flex justify-end pt-3 border-t border-[#2A3134]">
+              <div className="flex justify-end pt-3 border-t border-[#292929]">
                 <button
                   type="submit"
                   disabled={busy}
-                  className="px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] disabled:opacity-60 cursor-pointer transition-colors"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] disabled:opacity-60 cursor-pointer transition-colors"
                 >
                   {busy ? 'Saving...' : 'Save About Section'}
                 </button>
@@ -754,23 +754,23 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={handleAddVideo}
-            className="lg:col-span-4 p-5 bg-[#191E20] border border-[#2A3134] rounded-xl space-y-4 h-fit"
+            className="lg:col-span-4 p-5 bg-[#171719] border border-[#292929] rounded-xl space-y-4 h-fit"
           >
             <div>
-              <h3 className="font-display text-xl font-bold uppercase text-[#F2F2EC]">
+              <h3 className="font-display text-xl font-bold uppercase text-[#F5F5F5]">
                 Upload Autoplay Reel
               </h3>
-              <p className="text-xs text-[#9DA5A8] mt-1">
+              <p className="text-xs text-[#A1A1AA] mt-1">
                 Vertical 9:16 clips (MP4, WebM, MOV up to 40MB) autoplay muted in the homepage strip.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Video File (MP4 / WebM / MOV) *
               </label>
-              <label className="inline-flex items-center justify-center gap-2 w-full px-3 py-2.5 text-xs font-semibold bg-[#101314] border border-dashed border-[#3A4347] rounded-lg text-[#F2F2EC] hover:border-[#C7F36B]/70 cursor-pointer transition-colors">
-                <Film className="w-4 h-4 text-[#C7F36B]" />
+              <label className="inline-flex items-center justify-center gap-2 w-full px-3 py-2.5 text-xs font-semibold bg-[#090909] border border-dashed border-[#3F3F46] rounded-lg text-[#F5F5F5] hover:border-[#E50914]/70 cursor-pointer transition-colors">
+                <Film className="w-4 h-4 text-[#E50914]" />
                 <span>{uploadingVideo ? 'Uploading Video...' : 'Choose Video from Device'}</span>
                 <input
                   type="file"
@@ -786,12 +786,12 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                 value={newVideo.videoUrl}
                 onChange={(e) => setNewVideo({ ...newVideo, videoUrl: e.target.value })}
                 placeholder="Or paste /uploads/vid_... or https://...mp4"
-                className="mt-2 w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="mt-2 w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
 
             {newVideo.videoUrl && (
-              <div className="aspect-[9/16] max-h-[260px] mx-auto w-auto rounded-xl overflow-hidden bg-[#101314] border border-[#2A3134]">
+              <div className="aspect-[9/16] max-h-[260px] mx-auto w-auto rounded-xl overflow-hidden bg-[#090909] border border-[#292929]">
                 <video
                   src={newVideo.videoUrl}
                   poster={newVideo.posterUrl || undefined}
@@ -805,7 +805,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
             )}
 
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Reel Headline (Line 1) *
               </label>
               <input
@@ -815,12 +815,12 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                 value={newVideo.title}
                 onChange={(e) => setNewVideo({ ...newVideo, title: e.target.value })}
                 placeholder="Morning Strength Session"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Subtitle (Line 2 · Optional)
               </label>
               <input
@@ -829,27 +829,27 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                 value={newVideo.subtitle}
                 onChange={(e) => setNewVideo({ ...newVideo, subtitle: e.target.value })}
                 placeholder="Heavy compound work on the floor"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-[#9DA5A8]">
+                <label className="text-xs font-medium text-[#A1A1AA]">
                   Cover Poster Image (Optional)
                 </label>
                 {newVideo.posterUrl && (
                   <button
                     type="button"
                     onClick={() => setNewVideo((p) => ({ ...p, posterUrl: '' }))}
-                    className="text-[#9DA5A8] hover:text-red-400 cursor-pointer"
+                    className="text-[#A1A1AA] hover:text-red-400 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
-              <label className="inline-flex items-center justify-center gap-1.5 w-full px-3 py-1.5 text-xs bg-[#101314] border border-[#2A3134] rounded-lg text-[#F2F2EC] hover:border-[#424B4F] cursor-pointer">
-                <Upload className="w-3.5 h-3.5 text-[#C7F36B]" />
+              <label className="inline-flex items-center justify-center gap-1.5 w-full px-3 py-1.5 text-xs bg-[#090909] border border-[#292929] rounded-lg text-[#F5F5F5] hover:border-[#3F3F46] cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-[#E50914]" />
                 Upload Cover Thumbnail
                 <input
                   type="file"
@@ -863,7 +863,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
             <button
               type="submit"
               disabled={busy || uploadingVideo}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] disabled:opacity-60 cursor-pointer transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] disabled:opacity-60 cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
               {busy ? 'Publishing...' : 'Publish Reel'}
@@ -872,10 +872,10 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
 
           <div className="lg:col-span-8">
             {videos.length === 0 ? (
-              <div className="bg-[#191E20] border border-[#2A3134] rounded-xl p-10 text-center space-y-2">
-                <Film className="w-8 h-8 text-[#C7F36B] mx-auto" />
-                <div className="text-base font-semibold text-[#F2F2EC]">No Owner Reels Uploaded Yet</div>
-                <p className="text-xs text-[#9DA5A8] max-w-md mx-auto">
+              <div className="bg-[#171719] border border-[#292929] rounded-xl p-10 text-center space-y-2">
+                <Film className="w-8 h-8 text-[#E50914] mx-auto" />
+                <div className="text-base font-semibold text-[#F5F5F5]">No Owner Reels Uploaded Yet</div>
+                <p className="text-xs text-[#A1A1AA] max-w-md mx-auto">
                   Upload clips from your phone or camera on the left. Published reels automatically
                   loop muted in a vertical 9:16 showcase strip on the Fit Garage homepage.
                 </p>
@@ -885,9 +885,9 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                 {videos.map((v) => (
                   <div
                     key={v.id}
-                    className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden flex flex-col"
+                    className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden flex flex-col"
                   >
-                    <div className="relative aspect-[9/16] bg-[#101314]">
+                    <div className="relative aspect-[9/16] bg-[#090909]">
                       <video
                         src={v.video_url}
                         poster={v.poster_url || undefined}
@@ -898,25 +898,25 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                         preload="metadata"
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#101314] via-[#101314]/75 to-transparent">
-                        <div className="text-sm font-semibold text-[#F2F2EC] leading-snug line-clamp-1">
+                      <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#090909] via-[#090909]/75 to-transparent">
+                        <div className="text-sm font-semibold text-[#F5F5F5] leading-snug line-clamp-1">
                           {v.title}
                         </div>
                         {v.subtitle && (
-                          <div className="text-xs text-[#C4CBC9] mt-0.5 line-clamp-1">
+                          <div className="text-xs text-[#D4D4D8] mt-0.5 line-clamp-1">
                             {v.subtitle}
                           </div>
                         )}
                       </div>
                     </div>
-                    <div className="p-3 flex items-center justify-between gap-2 border-t border-[#2A3134]">
+                    <div className="p-3 flex items-center justify-between gap-2 border-t border-[#292929]">
                       <button
                         type="button"
                         onClick={() => handleToggleVideo(v.id, v.is_published ?? 1)}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border cursor-pointer transition-colors ${
                           v.is_published
-                            ? 'bg-[#C7F36B]/10 border-[#C7F36B]/40 text-[#C7F36B]'
-                            : 'bg-[#101314] border-[#2A3134] text-[#9DA5A8]'
+                            ? 'bg-[#E50914]/10 border-[#E50914]/40 text-[#E50914]'
+                            : 'bg-[#090909] border-[#292929] text-[#A1A1AA]'
                         }`}
                       >
                         {v.is_published ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -926,7 +926,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                         type="button"
                         onClick={() => handleDeleteVideo(v.id)}
                         aria-label={`Delete ${v.title}`}
-                        className="p-1.5 text-[#9DA5A8] hover:text-red-400 cursor-pointer"
+                        className="p-1.5 text-[#A1A1AA] hover:text-red-400 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -943,33 +943,33 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={handleAddTestimonial}
-            className="lg:col-span-5 p-5 bg-[#191E20] border border-[#2A3134] rounded-xl space-y-4 h-fit"
+            className="lg:col-span-5 p-5 bg-[#171719] border border-[#292929] rounded-xl space-y-4 h-fit"
           >
-            <h3 className="font-display text-xl font-bold uppercase text-[#F2F2EC]">
+            <h3 className="font-display text-xl font-bold uppercase text-[#F5F5F5]">
               Add Testimonial
             </h3>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Member Name *</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Member Name *</label>
               <input
                 type="text"
                 required
                 value={newTesti.authorName}
                 onChange={(e) => setNewTesti({ ...newTesti, authorName: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Role / Tier</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Role / Tier</label>
               <input
                 type="text"
                 value={newTesti.authorRole}
                 onChange={(e) => setNewTesti({ ...newTesti, authorRole: e.target.value })}
                 placeholder="Personal Training · 12 Weeks"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Metric Outcome (Optional)
               </label>
               <input
@@ -977,28 +977,28 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                 value={newTesti.metricHighlight}
                 onChange={(e) => setNewTesti({ ...newTesti, metricHighlight: e.target.value })}
                 placeholder="+30kg Deadlift in 12 Weeks"
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#9DA5A8] mb-1">Quote *</label>
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Quote *</label>
               <textarea
                 rows={3}
                 required
                 value={newTesti.quote}
                 onChange={(e) => setNewTesti({ ...newTesti, quote: e.target.value })}
-                className="w-full px-3 py-2 bg-[#101314] border border-[#2A3134] rounded-lg text-sm text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                className="w-full px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-sm text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
               />
             </div>
 
             {/* Transformation / Current Photo Controls */}
-            <div className="pt-2 border-t border-[#2A3134] space-y-3">
+            <div className="pt-2 border-t border-[#292929] space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-medium text-[#9DA5A8]">
+                <label className="text-xs font-medium text-[#A1A1AA]">
                   Member Photos (Optional)
                 </label>
               </div>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-[#101314] border border-[#2A3134] rounded-lg">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-[#090909] border border-[#292929] rounded-lg">
                 {[
                   { id: 'before_after', label: 'Before & After' },
                   { id: 'current', label: 'Current Photo' },
@@ -1015,8 +1015,8 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                     }
                     className={`py-1.5 px-2 text-[11px] font-semibold rounded-md cursor-pointer transition-colors ${
                       newTesti.photoMode === opt.id
-                        ? 'bg-[#C7F36B] text-[#101314]'
-                        : 'text-[#9DA5A8] hover:text-[#F2F2EC]'
+                        ? 'bg-[#E50914] text-[#F5F5F5]'
+                        : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
                     }`}
                   >
                     {opt.label}
@@ -1026,16 +1026,16 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
 
               {newTesti.photoMode === 'before_after' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3 bg-[#101314] border border-[#2A3134] rounded-lg space-y-2">
+                  <div className="p-3 bg-[#090909] border border-[#292929] rounded-lg space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9DA5A8]">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
                         Before Photo
                       </span>
                       {newTesti.beforeImageUrl && (
                         <button
                           type="button"
                           onClick={() => setNewTesti((p) => ({ ...p, beforeImageUrl: '' }))}
-                          className="text-[#9DA5A8] hover:text-red-400 cursor-pointer"
+                          className="text-[#A1A1AA] hover:text-red-400 cursor-pointer"
                           title="Remove Before photo"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1043,7 +1043,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                       )}
                     </div>
                     {newTesti.beforeImageUrl && (
-                      <div className="aspect-[4/3] rounded overflow-hidden bg-[#191E20] border border-[#2A3134]">
+                      <div className="aspect-[4/3] rounded overflow-hidden bg-[#171719] border border-[#292929]">
                         <img
                           src={newTesti.beforeImageUrl}
                           alt="Before preview"
@@ -1051,8 +1051,8 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                         />
                       </div>
                     )}
-                    <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#191E20] border border-[#2A3134] rounded-md text-[#F2F2EC] hover:border-[#C7F36B]/50 cursor-pointer">
-                      <Upload className="w-3.5 h-3.5 text-[#C7F36B]" />
+                    <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#171719] border border-[#292929] rounded-md text-[#F5F5F5] hover:border-[#E50914]/50 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5 text-[#E50914]" />
                       Upload Before
                       <input
                         type="file"
@@ -1068,20 +1068,20 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                         setNewTesti({ ...newTesti, beforeImageUrl: e.target.value })
                       }
                       placeholder="or paste image URL..."
-                      className="w-full px-2.5 py-1.5 bg-[#191E20] border border-[#2A3134] rounded-md text-[11px] text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                      className="w-full px-2.5 py-1.5 bg-[#171719] border border-[#292929] rounded-md text-[11px] text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                     />
                   </div>
 
-                  <div className="p-3 bg-[#101314] border border-[#2A3134] rounded-lg space-y-2">
+                  <div className="p-3 bg-[#090909] border border-[#292929] rounded-lg space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C7F36B]">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E50914]">
                         After Photo
                       </span>
                       {newTesti.afterImageUrl && (
                         <button
                           type="button"
                           onClick={() => setNewTesti((p) => ({ ...p, afterImageUrl: '' }))}
-                          className="text-[#9DA5A8] hover:text-red-400 cursor-pointer"
+                          className="text-[#A1A1AA] hover:text-red-400 cursor-pointer"
                           title="Remove After photo"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1089,7 +1089,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                       )}
                     </div>
                     {newTesti.afterImageUrl && (
-                      <div className="aspect-[4/3] rounded overflow-hidden bg-[#191E20] border border-[#2A3134]">
+                      <div className="aspect-[4/3] rounded overflow-hidden bg-[#171719] border border-[#292929]">
                         <img
                           src={newTesti.afterImageUrl}
                           alt="After preview"
@@ -1097,8 +1097,8 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                         />
                       </div>
                     )}
-                    <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#191E20] border border-[#2A3134] rounded-md text-[#F2F2EC] hover:border-[#C7F36B]/50 cursor-pointer">
-                      <Upload className="w-3.5 h-3.5 text-[#C7F36B]" />
+                    <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#171719] border border-[#292929] rounded-md text-[#F5F5F5] hover:border-[#E50914]/50 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5 text-[#E50914]" />
                       Upload After
                       <input
                         type="file"
@@ -1114,23 +1114,23 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                         setNewTesti({ ...newTesti, afterImageUrl: e.target.value })
                       }
                       placeholder="or paste image URL..."
-                      className="w-full px-2.5 py-1.5 bg-[#191E20] border border-[#2A3134] rounded-md text-[11px] text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                      className="w-full px-2.5 py-1.5 bg-[#171719] border border-[#292929] rounded-md text-[11px] text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                     />
                   </div>
                 </div>
               )}
 
               {newTesti.photoMode === 'current' && (
-                <div className="p-3 bg-[#101314] border border-[#2A3134] rounded-lg space-y-2">
+                <div className="p-3 bg-[#090909] border border-[#292929] rounded-lg space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C7F36B]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E50914]">
                       Current / Progress Photo
                     </span>
                     {newTesti.afterImageUrl && (
                       <button
                         type="button"
                         onClick={() => setNewTesti((p) => ({ ...p, afterImageUrl: '' }))}
-                        className="text-[#9DA5A8] hover:text-red-400 cursor-pointer"
+                        className="text-[#A1A1AA] hover:text-red-400 cursor-pointer"
                         title="Remove photo"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -1138,7 +1138,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                     )}
                   </div>
                   {newTesti.afterImageUrl && (
-                    <div className="aspect-[16/10] rounded overflow-hidden bg-[#191E20] border border-[#2A3134]">
+                    <div className="aspect-[16/10] rounded overflow-hidden bg-[#171719] border border-[#292929]">
                       <img
                         src={newTesti.afterImageUrl}
                         alt="Current progress preview"
@@ -1146,8 +1146,8 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                       />
                     </div>
                   )}
-                  <label className="inline-flex items-center justify-center gap-1.5 w-full px-3 py-2 text-xs bg-[#191E20] border border-[#2A3134] rounded-md text-[#F2F2EC] hover:border-[#C7F36B]/50 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#C7F36B]" />
+                  <label className="inline-flex items-center justify-center gap-1.5 w-full px-3 py-2 text-xs bg-[#171719] border border-[#292929] rounded-md text-[#F5F5F5] hover:border-[#E50914]/50 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#E50914]" />
                     Upload Current Photo
                     <input
                       type="file"
@@ -1163,7 +1163,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                       setNewTesti({ ...newTesti, afterImageUrl: e.target.value })
                     }
                     placeholder="/src/assets/images/... or https://..."
-                    className="w-full px-2.5 py-1.5 bg-[#191E20] border border-[#2A3134] rounded-md text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                    className="w-full px-2.5 py-1.5 bg-[#171719] border border-[#292929] rounded-md text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                   />
                 </div>
               )}
@@ -1172,7 +1172,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
             <button
               type="submit"
               disabled={busy}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 text-sm font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 text-sm font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
               Publish Testimonial
@@ -1188,44 +1188,44 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
               return (
                 <div
                   key={t.id}
-                  className="p-5 bg-[#191E20] border border-[#2A3134] rounded-xl space-y-4"
+                  className="p-4 sm:p-5 bg-[#171719] border border-[#292929] rounded-xl space-y-4"
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
                     <div className="space-y-2 flex-1 min-w-0">
                       {t.metric_highlight && (
-                        <div className="font-mono text-xs text-[#C7F36B] font-semibold">
+                        <div className="font-mono text-xs text-[#E50914] font-semibold">
                           {t.metric_highlight}
                         </div>
                       )}
-                      <p className="text-sm text-[#F2F2EC]">"{t.quote}"</p>
-                      <div className="text-xs text-[#9DA5A8]">
+                      <p className="text-sm text-[#F5F5F5]">"{t.quote}"</p>
+                      <div className="text-xs text-[#A1A1AA]">
                         {t.author_name} · {t.author_role}
                       </div>
 
                       {(hasBefore || hasAfter) && !isEditing && (
                         <div className="flex flex-wrap items-center gap-3 pt-2">
                           {hasBefore && (
-                            <div className="flex items-center gap-2 bg-[#101314] border border-[#2A3134] rounded-lg p-1.5 pr-3">
+                            <div className="flex items-center gap-2 bg-[#090909] border border-[#292929] rounded-lg p-1.5 pr-3">
                               <img
                                 src={t.before_image_url}
                                 alt={`${t.author_name} before`}
                                 referrerPolicy="no-referrer"
                                 className="w-10 h-10 rounded object-cover"
                               />
-                              <span className="text-[11px] font-medium text-[#9DA5A8]">
+                              <span className="text-[11px] font-medium text-[#A1A1AA]">
                                 {hasAfter ? 'Before' : 'Progress'}
                               </span>
                             </div>
                           )}
                           {hasAfter && (
-                            <div className="flex items-center gap-2 bg-[#101314] border border-[#2A3134] rounded-lg p-1.5 pr-3">
+                            <div className="flex items-center gap-2 bg-[#090909] border border-[#292929] rounded-lg p-1.5 pr-3">
                               <img
                                 src={t.after_image_url}
                                 alt={`${t.author_name} after`}
                                 referrerPolicy="no-referrer"
                                 className="w-10 h-10 rounded object-cover"
                               />
-                              <span className="text-[11px] font-medium text-[#C7F36B]">
+                              <span className="text-[11px] font-medium text-[#E50914]">
                                 {hasBefore ? 'After' : 'Current'}
                               </span>
                             </div>
@@ -1234,26 +1234,27 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => (isEditing ? setEditingPhotoId(null) : startEditPhotos(t))}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[#101314] border border-[#2A3134] rounded-lg text-[#F2F2EC] hover:border-[#C7F36B]/50 cursor-pointer"
+                        className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[#090909] border border-[#292929] rounded-lg text-[#F5F5F5] hover:border-[#E50914]/50 cursor-pointer"
                       >
-                        <Camera className="w-3.5 h-3.5 text-[#C7F36B]" />
+                        <Camera className="w-3.5 h-3.5 text-[#E50914]" />
                         {isEditing ? 'Close' : hasBefore || hasAfter ? 'Edit Photos' : 'Add Photos'}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleToggleTestimonial(t.id, t.is_published ?? 1)}
-                        className="px-3 py-1.5 text-xs bg-[#101314] border border-[#2A3134] rounded-lg text-[#F2F2EC] hover:border-[#424B4F] cursor-pointer"
+                        className="min-h-[38px] px-3 py-1.5 text-xs bg-[#090909] border border-[#292929] rounded-lg text-[#F5F5F5] hover:border-[#3F3F46] cursor-pointer"
                       >
                         {t.is_published ? 'Published' : 'Hidden'}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteTestimonial(t.id)}
-                        className="p-1.5 text-[#9DA5A8] hover:text-red-400 cursor-pointer"
+                        aria-label="Delete testimonial"
+                        className="min-w-[38px] min-h-[38px] flex items-center justify-center text-[#A1A1AA] hover:text-red-400 rounded-lg hover:bg-[#090909] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1261,8 +1262,8 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                   </div>
 
                   {isEditing && (
-                    <div className="pt-4 border-t border-[#2A3134] space-y-3">
-                      <div className="grid grid-cols-3 gap-1 p-1 bg-[#101314] border border-[#2A3134] rounded-lg max-w-sm">
+                    <div className="pt-4 border-t border-[#292929] space-y-3">
+                      <div className="grid grid-cols-3 gap-1 p-1 bg-[#090909] border border-[#292929] rounded-lg max-w-sm">
                         {[
                           { id: 'before_after', label: 'Before & After' },
                           { id: 'current', label: 'Current Photo' },
@@ -1279,8 +1280,8 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                             }
                             className={`py-1.5 px-2 text-[11px] font-semibold rounded-md cursor-pointer transition-colors ${
                               editPhotoState.photoMode === opt.id
-                                ? 'bg-[#C7F36B] text-[#101314]'
-                                : 'text-[#9DA5A8] hover:text-[#F2F2EC]'
+                                ? 'bg-[#E50914] text-[#F5F5F5]'
+                                : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
                             }`}
                           >
                             {opt.label}
@@ -1290,19 +1291,19 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
 
                       {editPhotoState.photoMode === 'before_after' && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="p-3 bg-[#101314] border border-[#2A3134] rounded-lg space-y-2">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9DA5A8] block">
+                          <div className="p-3 bg-[#090909] border border-[#292929] rounded-lg space-y-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A1A1AA] block">
                               Before Photo
                             </span>
                             {editPhotoState.beforeImageUrl && (
                               <img
                                 src={editPhotoState.beforeImageUrl}
                                 alt="Before"
-                                className="w-full h-28 object-cover rounded border border-[#2A3134]"
+                                className="w-full h-28 object-cover rounded border border-[#292929]"
                               />
                             )}
-                            <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#191E20] border border-[#2A3134] rounded-md text-[#F2F2EC] hover:border-[#C7F36B]/50 cursor-pointer">
-                              <Upload className="w-3.5 h-3.5 text-[#C7F36B]" />
+                            <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#171719] border border-[#292929] rounded-md text-[#F5F5F5] hover:border-[#E50914]/50 cursor-pointer">
+                              <Upload className="w-3.5 h-3.5 text-[#E50914]" />
                               Upload Before
                               <input
                                 type="file"
@@ -1321,23 +1322,23 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                                 })
                               }
                               placeholder="or paste image URL..."
-                              className="w-full px-2.5 py-1.5 bg-[#191E20] border border-[#2A3134] rounded-md text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                              className="w-full px-2.5 py-1.5 bg-[#171719] border border-[#292929] rounded-md text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                             />
                           </div>
 
-                          <div className="p-3 bg-[#101314] border border-[#2A3134] rounded-lg space-y-2">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C7F36B] block">
+                          <div className="p-3 bg-[#090909] border border-[#292929] rounded-lg space-y-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E50914] block">
                               After Photo
                             </span>
                             {editPhotoState.afterImageUrl && (
                               <img
                                 src={editPhotoState.afterImageUrl}
                                 alt="After"
-                                className="w-full h-28 object-cover rounded border border-[#2A3134]"
+                                className="w-full h-28 object-cover rounded border border-[#292929]"
                               />
                             )}
-                            <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#191E20] border border-[#2A3134] rounded-md text-[#F2F2EC] hover:border-[#C7F36B]/50 cursor-pointer">
-                              <Upload className="w-3.5 h-3.5 text-[#C7F36B]" />
+                            <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#171719] border border-[#292929] rounded-md text-[#F5F5F5] hover:border-[#E50914]/50 cursor-pointer">
+                              <Upload className="w-3.5 h-3.5 text-[#E50914]" />
                               Upload After
                               <input
                                 type="file"
@@ -1356,26 +1357,26 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                                 })
                               }
                               placeholder="or paste image URL..."
-                              className="w-full px-2.5 py-1.5 bg-[#191E20] border border-[#2A3134] rounded-md text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                              className="w-full px-2.5 py-1.5 bg-[#171719] border border-[#292929] rounded-md text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                             />
                           </div>
                         </div>
                       )}
 
                       {editPhotoState.photoMode === 'current' && (
-                        <div className="p-3 bg-[#101314] border border-[#2A3134] rounded-lg space-y-2 max-w-md">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C7F36B] block">
+                        <div className="p-3 bg-[#090909] border border-[#292929] rounded-lg space-y-2 max-w-md">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E50914] block">
                             Current / Progress Photo
                           </span>
                           {editPhotoState.afterImageUrl && (
                             <img
                               src={editPhotoState.afterImageUrl}
                               alt="Current"
-                              className="w-full h-32 object-cover rounded border border-[#2A3134]"
+                              className="w-full h-32 object-cover rounded border border-[#292929]"
                             />
                           )}
-                          <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#191E20] border border-[#2A3134] rounded-md text-[#F2F2EC] hover:border-[#C7F36B]/50 cursor-pointer">
-                            <Upload className="w-3.5 h-3.5 text-[#C7F36B]" />
+                          <label className="inline-flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 text-xs bg-[#171719] border border-[#292929] rounded-md text-[#F5F5F5] hover:border-[#E50914]/50 cursor-pointer">
+                            <Upload className="w-3.5 h-3.5 text-[#E50914]" />
                             Upload Current Photo
                             <input
                               type="file"
@@ -1394,7 +1395,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                               })
                             }
                             placeholder="or paste image URL..."
-                            className="w-full px-2.5 py-1.5 bg-[#191E20] border border-[#2A3134] rounded-md text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                            className="w-full px-2.5 py-1.5 bg-[#171719] border border-[#292929] rounded-md text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                           />
                         </div>
                       )}
@@ -1403,7 +1404,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                         <button
                           type="button"
                           onClick={() => setEditingPhotoId(null)}
-                          className="px-3 py-1.5 text-xs text-[#9DA5A8] hover:text-[#F2F2EC] cursor-pointer"
+                          className="px-3 py-1.5 text-xs text-[#A1A1AA] hover:text-[#F5F5F5] cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -1411,7 +1412,7 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                           type="button"
                           disabled={busy}
                           onClick={() => handleSaveTestimonialPhotos(t.id)}
-                          className="px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-[#101314] bg-[#C7F36B] rounded-lg hover:bg-[#D5F883] cursor-pointer"
+                          className="px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-[#F5F5F5] bg-gradient-to-r from-[#E50914] to-[#A8000B] rounded-lg hover:from-[#FF252F] hover:to-[#C40812] shadow-[0_6px_20px_-8px_rgba(229,9,20,0.55)] cursor-pointer"
                         >
                           {busy ? 'Saving...' : 'Save Photos'}
                         </button>
@@ -1426,10 +1427,48 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
       )}
 
       {section === 'enquiries' && (
-        <div className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
+        <div className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden">
+          <div className="md:hidden divide-y divide-[#292929]/70">
+            {enquiries.length === 0 ? (
+              <div className="py-8 text-center text-sm text-[#A1A1AA]">
+                No contact enquiries yet.
+              </div>
+            ) : (
+              enquiries.map((enq) => (
+                <div key={enq.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm text-[#F5F5F5]">{enq.name}</div>
+                      <div className="text-xs text-[#A1A1AA] break-all">{enq.email}</div>
+                      {enq.phone && (
+                        <div className="text-xs text-[#71717A] font-mono">{enq.phone}</div>
+                      )}
+                    </div>
+                    <div className="font-mono text-[11px] text-[#A1A1AA] tabular-nums shrink-0">
+                      {formatDateTime(enq.created_at)}
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-[#292929]/60">
+                    <div className="text-xs font-semibold text-[#E50914]">{enq.subject}</div>
+                    <div className="text-sm text-[#D4D4D8] mt-1">{enq.message}</div>
+                  </div>
+                  <select
+                    value={enq.status}
+                    onChange={(e) => handleEnquiryStatus(enq.id, e.target.value as any)}
+                    className="w-full min-h-[40px] px-3 py-2 bg-[#090909] border border-[#292929] rounded-lg text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
+                  >
+                    <option value="New">Status: New</option>
+                    <option value="Reviewed">Status: Reviewed</option>
+                    <option value="Resolved">Status: Resolved</option>
+                  </select>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="text-xs text-[#9DA5A8] border-b border-[#2A3134]">
+              <thead className="text-xs text-[#A1A1AA] border-b border-[#292929]">
                 <tr>
                   <th className="py-3.5 px-4 font-medium">Sender</th>
                   <th className="py-3.5 px-4 font-medium">Topic & Message</th>
@@ -1437,10 +1476,10 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                   <th className="py-3.5 px-4 font-medium text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2A3134]/70">
+              <tbody className="divide-y divide-[#292929]/70">
                 {enquiries.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-[#9DA5A8]">
+                    <td colSpan={4} className="py-8 text-center text-[#A1A1AA]">
                       No contact enquiries yet.
                     </td>
                   </tr>
@@ -1448,24 +1487,24 @@ export function AdminWebsite({ onWebsiteUpdated }: { onWebsiteUpdated: () => voi
                   enquiries.map((enq) => (
                     <tr key={enq.id}>
                       <td className="py-3.5 px-4">
-                        <div className="font-medium text-[#F2F2EC]">{enq.name}</div>
-                        <div className="text-xs text-[#9DA5A8]">{enq.email}</div>
+                        <div className="font-medium text-[#F5F5F5]">{enq.name}</div>
+                        <div className="text-xs text-[#A1A1AA]">{enq.email}</div>
                         {enq.phone && (
-                          <div className="text-xs text-[#7D8689] font-mono">{enq.phone}</div>
+                          <div className="text-xs text-[#71717A] font-mono">{enq.phone}</div>
                         )}
                       </td>
                       <td className="py-3.5 px-4 max-w-md">
-                        <div className="text-xs font-semibold text-[#C7F36B]">{enq.subject}</div>
-                        <div className="text-sm text-[#C4CBC9] mt-1">{enq.message}</div>
+                        <div className="text-xs font-semibold text-[#E50914]">{enq.subject}</div>
+                        <div className="text-sm text-[#D4D4D8] mt-1">{enq.message}</div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-xs text-[#9DA5A8] tabular-nums">
+                      <td className="py-3.5 px-4 font-mono text-xs text-[#A1A1AA] tabular-nums">
                         {formatDateTime(enq.created_at)}
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <select
                           value={enq.status}
                           onChange={(e) => handleEnquiryStatus(enq.id, e.target.value as any)}
-                          className="px-2.5 py-1.5 bg-[#101314] border border-[#2A3134] rounded-md text-xs text-[#F2F2EC] focus:outline-none focus:border-[#C7F36B]"
+                          className="px-2.5 py-1.5 bg-[#090909] border border-[#292929] rounded-md text-xs text-[#F5F5F5] focus:outline-none focus:border-[#E50914]"
                         >
                           <option value="New">New</option>
                           <option value="Reviewed">Reviewed</option>

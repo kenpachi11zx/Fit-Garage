@@ -1,24 +1,15 @@
-import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import { addDaysToIsoDate, getDb, syncExpiredSubscriptions, syncTrainerForPlan } from './db.ts';
+import { getDb, syncExpiredSubscriptions, syncTrainerForPlan } from './db.ts';
 import { hashPassword } from './auth.ts';
 
-function isoDaysAgo(daysAgo: number): string {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - daysAgo);
-  return d.toISOString().slice(0, 10);
-}
-
-function isoDateTimeDaysAgo(daysAgo: number, hour = 10, minute = 15): string {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - daysAgo);
-  d.setUTCHours(hour, minute, 0, 0);
-  return d.toISOString();
-}
-
-export function ensureConfiguredAdminFromEnv(db: DatabaseSync): void {
-  const envEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  const envPassword = process.env.ADMIN_PASSWORD?.trim();
+function upsertAdminFromEnv(
+  db: DatabaseSync,
+  rawEmail: string | undefined,
+  rawPassword: string | undefined,
+  defaultName: string
+): void {
+  const envEmail = rawEmail?.trim().toLowerCase();
+  const envPassword = rawPassword?.trim();
   if (!envEmail || !envPassword) return;
 
   const existing = db
@@ -28,14 +19,28 @@ export function ensureConfiguredAdminFromEnv(db: DatabaseSync): void {
   const passwordHash = hashPassword(envPassword);
   if (existing) {
     db.prepare(
-      `UPDATE users SET password_hash = ?, role = 'Admin', updated_at = datetime('now') WHERE id = ?`
+      `UPDATE users
+       SET password_hash = ?, role = 'Admin', email_verified = 1, email_verified_at = COALESCE(email_verified_at, datetime('now')), updated_at = datetime('now')
+       WHERE id = ?`
     ).run(passwordHash, existing.id);
   } else {
     db.prepare(
-      `INSERT INTO users (email, password_hash, role, full_name) VALUES (?, ?, 'Admin', 'Fit Garage Director')`
-    ).run(envEmail, passwordHash);
+      `INSERT INTO users (email, password_hash, role, full_name, email_verified, email_verified_at)
+       VALUES (?, ?, 'Admin', ?, 1, datetime('now'))`
+    ).run(envEmail, passwordHash, defaultName);
   }
 }
+
+export function ensureConfiguredAdminFromEnv(db: DatabaseSync): void {
+  upsertAdminFromEnv(db, process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD, 'Fit Garage Director');
+  upsertAdminFromEnv(
+    db,
+    process.env.SECONDARY_ADMIN_EMAIL,
+    process.env.SECONDARY_ADMIN_PASSWORD,
+    'Fit Garage Co-Admin'
+  );
+}
+
 
 const CHHAYGAON_PLANS = [
   {
@@ -92,10 +97,10 @@ const CHHAYGAON_PLANS = [
 const OFFICIAL_TRAINERS = [
   {
     full_name: 'Niranjan Barman',
-    specialization: 'Personal Training & Strength Conditioning (PT ₹3,000/mo)',
-    qualifications: 'Certified Personal Trainer & Strength Coach',
+    specialization: 'Personal Training & Strength (₹3,000/mo)',
+    qualifications: 'Certified Personal Trainer',
     experience_years: 5,
-    bio: 'Personal trainer focused on foundational strength, compound lifting technique, fat loss, and consistent progressive overload.',
+    bio: 'Foundational strength, compound lifting form, and progressive overload.',
     photo_url: '',
     availability_schedule: 'Mon-Sat · 06:00 - 20:00',
     is_available: 1,
@@ -103,10 +108,10 @@ const OFFICIAL_TRAINERS = [
   },
   {
     full_name: 'Mridul Singha',
-    specialization: 'Elite Personal Training & Athletic Transformation (PT ₹5,000/mo)',
-    qualifications: 'Senior Personal Training & Conditioning Specialist',
+    specialization: 'Elite PT & Transformation (₹5,000/mo)',
+    qualifications: 'Senior Strength & Conditioning Coach',
     experience_years: 7,
-    bio: 'Senior personal training specialist delivering structured hypertrophy programming, body recomposition, and high-accountability 1-on-1 coaching.',
+    bio: 'Hypertrophy splits, body recomposition, and 1-on-1 coaching.',
     photo_url: '',
     availability_schedule: 'Mon-Sat · 06:00 - 21:00',
     is_available: 1,
@@ -119,55 +124,67 @@ const CHHAYGAON_GALLERY = [
     title: 'Illuminated Free Weights & Mirror Zone',
     category: 'Free Weights',
     image_url: '/src/assets/images/fg_dumbbell_mirror_1796738597023.jpg',
-    caption: 'Warm LED-backlit wall mirror, paired dumbbell racks, adjustable benches, and dip station.',
+    caption: 'Dumbbell racks, benches, and LED wall mirror.',
   },
   {
     title: 'Dual Cable Crossover & Main Floor',
     category: 'Facility',
     image_url: '/src/assets/images/fg_cable_floor_1796738594984.jpg',
-    caption: 'Multi-station cable crossover rig, padded tile training zone, and full upper-body rigs.',
+    caption: 'Cable crossover rig and padded training floor.',
   },
   {
     title: 'Cardio & Spin Studio',
     category: 'Cardio',
     image_url: '/src/assets/images/fg_cardio_zone_1796738596453.jpg',
-    caption: 'Twin MAXPRO motorized treadmills, commercial spin bikes, and dedicated core conditioning bench.',
+    caption: 'MAXPRO treadmills, spin bikes, and core bench.',
   },
   {
     title: 'Power Rack & Gymnastic Rings Bay',
     category: 'Strength',
     image_url: '/src/assets/images/fg_power_rack_1796738617694.jpg',
-    caption: 'Heavy-duty squat cage with overhead pull-up bar, wooden rings, and Olympic barbell station.',
+    caption: 'Squat cage, pull-up bar, rings, and Olympic barbell.',
   },
   {
     title: 'Heavy Leg Press Action Station',
     category: 'Strength',
     image_url: '/src/assets/images/fg_hero_legpress_1796738595131.jpg',
-    caption: '45-degree plate-loaded leg press and cable selectorized stacks built for heavy lower-body iron.',
+    caption: '45° plate-loaded leg press and cable stacks.',
   },
   {
     title: 'Hack Squat & Calf Training Bay',
     category: 'Strength',
     image_url: '/src/assets/images/fg_squat_machines_1796738616906.jpg',
-    caption: 'Dedicated lower-body machine lineup featuring hack squat and plate-loaded squat stations.',
+    caption: 'Hack squat and plate-loaded lower-body stations.',
   },
   {
     title: 'Flat & Incline Bench Press Zone',
     category: 'Free Weights',
     image_url: '/src/assets/images/fg_bench_zone_1796738618309.jpg',
-    caption: 'Flat barbell press rack, adjustable incline benches, and plate-loaded chest press in front of LED mirrors.',
-  },
-  {
-    title: 'Lat Pulldown & Upper Back Stack',
-    category: 'Strength',
-    image_url: '/src/assets/images/fg_pulldown_stack_1796738643304.jpg',
-    caption: 'Selectorized lat pulldown, low cable row, and pec-fly conditioning machines.',
+    caption: 'Flat barbell rack, incline benches, and chest press.',
   },
   {
     title: 'T-Bar Row & Leg Extension Station',
     category: 'Strength',
     image_url: '/src/assets/images/fg_tbar_row_1796738620470.jpg',
-    caption: 'Plate-loaded T-bar row platform paired with leg extension and hamstring curl isolation benches.',
+    caption: 'T-bar row platform and leg curl/extension benches.',
+  },
+  {
+    title: 'Smith Machine & Weight Stack Station',
+    category: 'Strength',
+    image_url: '/src/assets/images/fg_smith_rack_1796810133312.jpg',
+    caption: 'Guided Smith rack with standing calf and core stack.',
+  },
+  {
+    title: 'Lat Pulldown & Flat Bench Bay',
+    category: 'Strength',
+    image_url: '/src/assets/images/fg_pulldown_bench_1796810133709.jpg',
+    caption: 'Lat pulldown stack, leg curl, and flat bench.',
+  },
+  {
+    title: 'Incline Bench, Arm Curl & Leg Press Area',
+    category: 'Free Weights',
+    image_url: '/src/assets/images/fg_incline_press_1796810135537.jpg',
+    caption: 'Incline bench, preacher curl, and 45° leg press.',
   },
 ];
 
@@ -182,7 +199,7 @@ function applyChhaygaonConfigIfNeeded(db: DatabaseSync): void {
     .prepare(`SELECT value FROM gym_settings WHERE key = 'config_version'`)
     .get() as { value: string } | undefined;
 
-  if (versionRow?.value === 'chhaygaon_v4') {
+  if (versionRow?.value === 'chhaygaon_v9') {
     return;
   }
 
@@ -191,7 +208,14 @@ function applyChhaygaonConfigIfNeeded(db: DatabaseSync): void {
      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`
   );
 
-  if (versionRow?.value !== 'chhaygaon_v2' && versionRow?.value !== 'chhaygaon_v3') {
+  if (
+    versionRow?.value !== 'chhaygaon_v2' &&
+    versionRow?.value !== 'chhaygaon_v3' &&
+    versionRow?.value !== 'chhaygaon_v4' &&
+    versionRow?.value !== 'chhaygaon_v5' &&
+    versionRow?.value !== 'chhaygaon_v6' &&
+    versionRow?.value !== 'chhaygaon_v7'
+  ) {
     upsertSetting.run('address', '29WM+8V4, Ukiam Rd, Ratanpur, Chhaygaon, Assam 781124');
     upsertSetting.run('phone', '+91 88118 99433');
     upsertSetting.run('maps_url', 'https://maps.app.goo.gl/nRrFPdoMvHNzBbcX7');
@@ -266,7 +290,13 @@ function applyChhaygaonConfigIfNeeded(db: DatabaseSync): void {
     ).run();
   }
 
-  if (versionRow?.value !== 'chhaygaon_v3') {
+  if (
+    versionRow?.value !== 'chhaygaon_v3' &&
+    versionRow?.value !== 'chhaygaon_v4' &&
+    versionRow?.value !== 'chhaygaon_v5' &&
+    versionRow?.value !== 'chhaygaon_v6' &&
+    versionRow?.value !== 'chhaygaon_v7'
+  ) {
     // v3 migration: ensure ONLY members on PT plans keep a trainer assignment (non-PT members -> No PT)
     const members = db.prepare('SELECT id FROM member_profiles ORDER BY id ASC').all() as Array<{
       id: number;
@@ -332,7 +362,77 @@ function applyChhaygaonConfigIfNeeded(db: DatabaseSync): void {
     );
   }
 
-  upsertSetting.run('config_version', 'chhaygaon_v4');
+  // v6 migration: keep all 9 original gallery photos AND add the 3 new cleaned photos alongside them
+  db.prepare(
+    `UPDATE gallery_images SET image_url = ?, caption = ? WHERE title = 'Flat & Incline Bench Press Zone'`
+  ).run(
+    '/src/assets/images/fg_bench_zone_1796738618309.jpg',
+    'Flat barbell press rack, adjustable incline benches, and plate-loaded chest press in front of LED mirrors.'
+  );
+  db.prepare(
+    `UPDATE gallery_images SET image_url = ?, caption = ? WHERE title = 'Lat Pulldown & Upper Back Stack'`
+  ).run(
+    '/src/assets/images/fg_pulldown_stack_1796738643304.jpg',
+    'Selectorized lat pulldown, low cable row, and pec-fly conditioning machines.'
+  );
+  const afterRestoreTitles = new Set(
+    (db.prepare(`SELECT title FROM gallery_images`).all() as Array<{ title: string }>).map(
+      (r) => r.title
+    )
+  );
+  CHHAYGAON_GALLERY.forEach((g, idx) => {
+    if (!afterRestoreTitles.has(g.title)) {
+      insertGallery.run(g.title, g.category, g.image_url, g.caption, idx + 1);
+    }
+  });
+
+  // v7 migration: remove duplicate 'Lat Pulldown & Upper Back Stack' gallery entry
+  db.prepare(`DELETE FROM gallery_images WHERE title = ?`).run('Lat Pulldown & Upper Back Stack');
+
+  // v8 migration: update hero headline and subtitle to TRAIN HARD. / GET STRONGER.
+  upsertSetting.run('hero_headline', 'TRAIN HARD.\nGET STRONGER.');
+  upsertSetting.run(
+    'hero_subtitle',
+    'Quality equipment, expert guidance and a motivating environment to help you reach your fitness goals.'
+  );
+
+  // v9 migration: make descriptions minimal across facilities, about, trainers, and gallery
+  upsertSetting.run('about_title', 'Built for Serious Strength & Conditioning.');
+  upsertSetting.run(
+    'about_description',
+    'Located on Ukiam Rd, Chhaygaon — heavy iron, conditioning, and 1-on-1 personal training.'
+  );
+  upsertSetting.run(
+    'facilities_json',
+    JSON.stringify([
+      {
+        title: 'Power Racks & Free Weights',
+        detail: 'Olympic barbells, benches, dumbbells, and LED mirrors.',
+      },
+      {
+        title: 'Lower Body & Plate Machines',
+        detail: '45° leg press, hack squat, and T-bar row.',
+      },
+      {
+        title: 'Cable Crossover & Lat Towers',
+        detail: 'Selectorized cables, lat pulldown, and pec fly.',
+      },
+      {
+        title: 'Cardio & Personal Training',
+        detail: 'Treadmills, spin bikes, and 1-on-1 coaching.',
+      },
+    ])
+  );
+  for (const t of OFFICIAL_TRAINERS) {
+    db.prepare(
+      `UPDATE trainer_profiles SET specialization = ?, qualifications = ?, bio = ? WHERE full_name = ?`
+    ).run(t.specialization, t.qualifications, t.bio, t.full_name);
+  }
+  for (const g of CHHAYGAON_GALLERY) {
+    db.prepare(`UPDATE gallery_images SET caption = ? WHERE title = ?`).run(g.caption, g.title);
+  }
+
+  upsertSetting.run('config_version', 'chhaygaon_v9');
 }
 
 export function seedDatabaseIfEmpty(): void {
@@ -349,15 +449,15 @@ export function seedDatabaseIfEmpty(): void {
 
   const defaultSettings: Record<string, string> = {
     gym_name: 'Fit Garage',
-    tagline: 'Industrial Strength & Athletic Conditioning · Chhaygaon',
-    hero_headline: 'Built for Heavy Iron and Measurable Progress.',
+    tagline: 'Strength & Conditioning · Chhaygaon',
+    hero_headline: 'TRAIN HARD.\nGET STRONGER.',
     hero_subtitle:
-      'Fit Garage pairs competition-grade strength equipment, structured periodized programming, and dedicated personal training in Ratanpur, Chhaygaon.',
-    about_title: 'An Industrial Performance Facility Engineered for Serious Training.',
+      'Quality equipment, expert guidance and a motivating environment to help you reach your fitness goals.',
+    about_title: 'Built for Serious Strength & Conditioning.',
     about_description:
-      'Located on Ukiam Rd in Ratanpur, Chhaygaon, Fit Garage eliminates gimmicks. Every square meter is built for barbell strength, conditioning, and guided personal training.',
+      'Located on Ukiam Rd, Chhaygaon — heavy iron, conditioning, and 1-on-1 personal training.',
     announcement_text:
-      'New Registration ₹1,500 · Monthly Membership ₹500 · Personal Training from ₹3,000/mo at Fit Garage Chhaygaon.',
+      'Registration ₹1,500 · Monthly ₹500 · Personal Training from ₹3,000/mo',
     address: '29WM+8V4, Ukiam Rd, Ratanpur, Chhaygaon, Assam 781124',
     phone: '+91 88118 99433',
     maps_url: 'https://maps.app.goo.gl/nRrFPdoMvHNzBbcX7',
@@ -399,9 +499,8 @@ export function seedDatabaseIfEmpty(): void {
     `INSERT INTO membership_plans (name, tagline, duration_days, price, features_json, is_public, is_active)
      VALUES (?, ?, ?, ?, ?, ?, 1)`
   );
-  const planIds: number[] = [];
   for (const p of CHHAYGAON_PLANS) {
-    const res = insertPlan.run(
+    insertPlan.run(
       p.name,
       p.tagline,
       p.duration_days,
@@ -409,7 +508,6 @@ export function seedDatabaseIfEmpty(): void {
       JSON.stringify(p.features),
       p.is_public
     );
-    planIds.push(Number(res.lastInsertRowid));
   }
 
   // Seed ONLY Niranjan Barman and Mridul Singha as Trainers
@@ -417,9 +515,8 @@ export function seedDatabaseIfEmpty(): void {
     `INSERT INTO trainer_profiles (full_name, specialization, qualifications, experience_years, bio, photo_url, availability_schedule, is_available, is_featured)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
   );
-  const trainerIds: number[] = [];
   for (const t of OFFICIAL_TRAINERS) {
-    const res = insertTrainer.run(
+    insertTrainer.run(
       t.full_name,
       t.specialization,
       t.qualifications,
@@ -430,7 +527,6 @@ export function seedDatabaseIfEmpty(): void {
       t.is_available,
       t.is_featured
     );
-    trainerIds.push(Number(res.lastInsertRowid));
   }
 
   // Seed Exercises & Workout Plans
@@ -509,188 +605,6 @@ export function seedDatabaseIfEmpty(): void {
     insertWe.run(wp2, exIds[name], day, sets, reps, rest, notes, idx + 1);
   });
 
-  const sampleMembers = [
-    {
-      name: 'Rohan Das',
-      email: 'rohan.das@example.com',
-      code: 'FG-1001',
-      phone: '+91 98640 11223',
-      dob: '1994-05-14',
-      gender: 'Male',
-      address: 'Ratanpur, Chhaygaon, Assam',
-      status: 'Active',
-      planIdx: 3, // PT Mridul Singha (5000)
-      startAgo: 12,
-      trainerIdx: 1,
-      wpId: wp1,
-      method: 'UPI',
-    },
-    {
-      name: 'Ananya Kalita',
-      email: 'ananya.kalita@example.com',
-      code: 'FG-1002',
-      phone: '+91 98640 33445',
-      dob: '1996-11-02',
-      gender: 'Female',
-      address: 'Chhaygaon Main Rd, Assam',
-      status: 'Active',
-      planIdx: 2, // PT Niranjan Barman (3000)
-      startAgo: 15,
-      trainerIdx: 0,
-      wpId: wp2,
-      method: 'Online',
-    },
-    {
-      name: 'Vikram Rabha',
-      email: 'vikram.rabha@example.com',
-      code: 'FG-1003',
-      phone: '+91 99541 77889',
-      dob: '1991-08-22',
-      gender: 'Male',
-      address: 'Ukiam Rd, Chhaygaon, Assam',
-      status: 'Active',
-      planIdx: 1, // Monthly 500 (No PT)
-      startAgo: 40, // Expired 10 days ago
-      trainerIdx: null as number | null,
-      wpId: wp1,
-      method: 'Cash',
-    },
-    {
-      name: 'Meera Boro',
-      email: 'meera.boro@example.com',
-      code: 'FG-1004',
-      phone: '+91 97062 55667',
-      dob: '1998-02-19',
-      gender: 'Female',
-      address: 'Ratanpur, Assam 781124',
-      status: 'Active',
-      planIdx: 0, // Reg + Month 1 (2000, No PT)
-      startAgo: 8,
-      trainerIdx: null as number | null,
-      wpId: wp2,
-      method: 'UPI',
-    },
-    {
-      name: 'Kabir Sharma',
-      email: 'kabir.sharma@example.com',
-      code: 'FG-1005',
-      phone: '+91 98540 99001',
-      dob: '1993-09-30',
-      gender: 'Male',
-      address: 'Chhaygaon Bazar, Assam',
-      status: 'Suspended',
-      planIdx: 1, // Monthly 500 (No PT)
-      startAgo: 20,
-      trainerIdx: null as number | null,
-      wpId: wp1,
-      method: 'Cash',
-    },
-  ];
-
-  const insertUser = db.prepare(
-    `INSERT INTO users (email, password_hash, role, full_name, created_at) VALUES (?, ?, 'Member', ?, ?)`
-  );
-  const insertProfile = db.prepare(
-    `INSERT INTO member_profiles (user_id, member_code, phone, date_of_birth, gender, address, status, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  );
-  const insertSub = db.prepare(
-    `INSERT INTO member_subscriptions (member_id, plan_id, start_date, expiry_date, status, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`
-  );
-  const insertPay = db.prepare(
-    `INSERT INTO payments (member_id, subscription_id, plan_id, amount, method, status, transaction_ref, receipt_number, notes, paid_at, verified_by_server, created_at)
-     VALUES (?, ?, ?, ?, ?, 'Completed', ?, ?, ?, ?, 1, ?)`
-  );
-  const insertAssignTrainer = db.prepare(
-    `INSERT INTO trainer_assignments (member_id, trainer_id, notes, is_active) VALUES (?, ?, 'Personal training & floor guidance', 1)`
-  );
-  const insertAssignWp = db.prepare(
-    `INSERT INTO member_workout_assignments (member_id, workout_plan_id, notes, is_active) VALUES (?, ?, 'Primary 8-week progression', 1)`
-  );
-  const insertAtt = db.prepare(
-    `INSERT INTO attendance_records (member_id, attendance_date, check_in_at, check_out_at, notes) VALUES (?, ?, ?, ?, ?)`
-  );
-
-  const seededPlaceholderHash = process.env.DEMO_MEMBER_PASSWORD
-    ? hashPassword(process.env.DEMO_MEMBER_PASSWORD)
-    : `LOCKED:${crypto.randomBytes(16).toString('hex')}`;
-
-  sampleMembers.forEach((m, idx) => {
-    const createdAt = isoDateTimeDaysAgo(m.startAgo, 9, 30);
-    const uRes = insertUser.run(m.email, seededPlaceholderHash, m.name, createdAt);
-    const userId = Number(uRes.lastInsertRowid);
-
-    const pRes = insertProfile.run(
-      userId,
-      m.code,
-      m.phone,
-      m.dob,
-      m.gender,
-      m.address,
-      m.status,
-      createdAt
-    );
-    const memberId = Number(pRes.lastInsertRowid);
-
-    const plan = CHHAYGAON_PLANS[m.planIdx];
-    const planId = planIds[m.planIdx];
-    const startDate = isoDaysAgo(m.startAgo);
-    const expiryDate = addDaysToIsoDate(startDate, plan.duration_days);
-    const subStatus =
-      m.status === 'Suspended' ? 'Suspended' : expiryDate < isoDaysAgo(0) ? 'Expired' : 'Active';
-
-    const sRes = insertSub.run(memberId, planId, startDate, expiryDate, subStatus, createdAt);
-    const subId = Number(sRes.lastInsertRowid);
-
-    insertPay.run(
-      memberId,
-      subId,
-      planId,
-      plan.price,
-      m.method,
-      `TXN-FG-${10040 + idx}`,
-      `RCPT-2026-${101 + idx}`,
-      `${plan.name} enrollment`,
-      createdAt,
-      createdAt
-    );
-
-    if (m.trainerIdx !== null) {
-      insertAssignTrainer.run(memberId, trainerIds[m.trainerIdx]);
-    }
-    insertAssignWp.run(memberId, m.wpId);
-
-    if (idx < 3) {
-      const today = isoDaysAgo(0);
-      insertAtt.run(
-        memberId,
-        today,
-        `${today}T06:45:00.000Z`,
-        idx === 0 ? null : `${today}T08:05:00.000Z`,
-        'Morning strength block'
-      );
-      const twoDaysAgo = isoDaysAgo(2);
-      insertAtt.run(
-        memberId,
-        twoDaysAgo,
-        `${twoDaysAgo}T07:10:00.000Z`,
-        `${twoDaysAgo}T08:25:00.000Z`,
-        'Conditioning session'
-      );
-    }
-  });
-
-  const historicalPayments = [
-    { memberId: 1, planId: planIds[3], amount: 5000, method: 'UPI', daysAgo: 95, ref: 'TXN-FG-09911', rcpt: 'RCPT-2026-081' },
-    { memberId: 2, planId: planIds[2], amount: 3000, method: 'Online', daysAgo: 62, ref: 'TXN-FG-09945', rcpt: 'RCPT-2026-089' },
-    { memberId: 4, planId: planIds[1], amount: 500, method: 'Cash', daysAgo: 35, ref: 'TXN-FG-09988', rcpt: 'RCPT-2026-094' },
-  ];
-  for (const hp of historicalPayments) {
-    const dt = isoDateTimeDaysAgo(hp.daysAgo, 11, 0);
-    insertPay.run(hp.memberId, null, hp.planId, hp.amount, hp.method, hp.ref, hp.rcpt, 'Previous cycle renewal', dt, dt);
-  }
-
   const insertGallery = db.prepare(
     `INSERT INTO gallery_images (title, category, image_url, caption, sort_order) VALUES (?, ?, ?, ?, ?)`
   );
@@ -725,15 +639,4 @@ export function seedDatabaseIfEmpty(): void {
   for (const t of testimonials) {
     insertTesti.run(t.author_name, t.author_role, t.quote, t.metric_highlight);
   }
-
-  db.prepare(
-    `INSERT INTO contact_enquiries (name, email, phone, subject, message, status) VALUES (?, ?, ?, ?, ?, ?)`
-  ).run(
-    'Nikhil Verma',
-    'nikhil.verma@example.com',
-    '+91 98112 44019',
-    'Personal Training Assessment',
-    'Interested in the 3k PT plan with Niranjan Barman starting this Monday.',
-    'New'
-  );
 }

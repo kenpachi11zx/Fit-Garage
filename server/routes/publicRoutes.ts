@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getDb, syncExpiredSubscriptions } from '../db.ts';
-import { isValidEmail } from '../utils.ts';
+import { verifyEmailAddress } from '../utils.ts';
 
 export const publicRouter = Router();
 
@@ -81,10 +81,9 @@ publicRouter.get('/home', (_req, res) => {
   });
 });
 
-publicRouter.post('/enquiries', (req, res) => {
+publicRouter.post('/enquiries', async (req, res) => {
   const { name, email, phone, subject, message } = req.body ?? {};
   const cleanName = String(name ?? '').trim();
-  const cleanEmail = String(email ?? '').trim().toLowerCase();
   const cleanPhone = String(phone ?? '').trim();
   const cleanSubject = String(subject ?? 'Membership Enquiry').trim();
   const cleanMessage = String(message ?? '').trim();
@@ -93,10 +92,12 @@ publicRouter.post('/enquiries', (req, res) => {
     res.status(400).json({ error: 'Please enter your full name.' });
     return;
   }
-  if (!isValidEmail(cleanEmail)) {
-    res.status(400).json({ error: 'Please provide a valid email address.' });
+  const emailCheck = await verifyEmailAddress(String(email ?? ''));
+  if (!emailCheck.ok) {
+    res.status(400).json({ error: emailCheck.error });
     return;
   }
+  const cleanEmail = emailCheck.email;
   if (cleanMessage.length < 10) {
     res.status(400).json({ error: 'Please include at least 10 characters in your message.' });
     return;

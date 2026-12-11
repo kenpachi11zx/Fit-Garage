@@ -94,13 +94,18 @@ export interface MemberRow {
   address: string;
   photo_url: string;
   emergency_contact?: string;
-  status: 'Active' | 'Suspended' | 'Inactive';
+  account_type?: 'online' | 'offline';
+  status: 'Active' | 'Pending Activation' | 'Offline' | 'Suspended' | 'Inactive';
   created_at: string;
   subscription_status: string | null;
   expiry_date: string | null;
   plan_name: string | null;
   trainer_id?: number | null;
   trainer_name: string | null;
+  email_verified?: number;
+  invite_code?: string | null;
+  invite_status?: 'Unused' | 'Used' | 'Revoked' | null;
+  invite_expires_at?: string | null;
 }
 
 export interface PaymentRecord {
@@ -118,6 +123,7 @@ export interface PaymentRecord {
   verified_by_server: number;
   member_name?: string;
   member_code?: string;
+  member_photo_url?: string;
   plan_name?: string;
 }
 
@@ -130,6 +136,7 @@ export interface AttendanceRecord {
   notes: string;
   member_name?: string;
   member_code?: string;
+  member_photo_url?: string;
 }
 
 export interface ExerciseItem {

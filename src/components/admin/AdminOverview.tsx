@@ -4,6 +4,7 @@ import { Receipt } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { apiRequest, formatCurrency, formatDateTime, formatShortDate } from '../../lib/api.ts';
 import { ChartCanvas } from '../ui/ChartCanvas.tsx';
+import { MemberAvatar } from '../ui/MemberAvatar.tsx';
 import {
   AnimatedCurrency,
   AnimatedNumber,
@@ -44,10 +45,10 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
             backgroundColor: (ctx: ScriptableContext<'bar'>) => {
               const chart = ctx.chart;
               const { ctx: canvasCtx, chartArea } = chart;
-              if (!chartArea) return '#C7F36B';
+              if (!chartArea) return '#E50914';
               const grad = canvasCtx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-              grad.addColorStop(0, '#C7F36B');
-              grad.addColorStop(1, '#586E30');
+              grad.addColorStop(0, '#E50914');
+              grad.addColorStop(1, '#A8000B');
               return grad;
             },
             borderRadius: 6,
@@ -61,22 +62,22 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#191E20',
-            borderColor: '#2A3134',
+            backgroundColor: '#171719',
+            borderColor: '#292929',
             borderWidth: 1,
-            titleColor: '#F2F2EC',
-            bodyColor: '#F2F2EC',
+            titleColor: '#F5F5F5',
+            bodyColor: '#F5F5F5',
           },
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: '#9DA5A8', font: { family: 'JetBrains Mono', size: 11 } },
+            ticks: { color: '#A1A1AA', font: { family: 'JetBrains Mono', size: 11 } },
           },
           y: {
             beginAtZero: true,
             grid: { color: 'rgba(255,255,255,0.06)' },
-            ticks: { color: '#9DA5A8', font: { family: 'JetBrains Mono', size: 11 } },
+            ticks: { color: '#A1A1AA', font: { family: 'JetBrains Mono', size: 11 } },
           },
         },
       },
@@ -93,8 +94,8 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
         datasets: [
           {
             data: rows.map((r) => r.active_count),
-            backgroundColor: ['#C7F36B', '#87A94A', '#F2F2EC', '#4B5559'],
-            borderColor: '#191E20',
+            backgroundColor: ['#E50914', '#A8000B', '#F5F5F5', '#71717A'],
+            borderColor: '#171719',
             borderWidth: 2,
           },
         ],
@@ -107,7 +108,7 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
           legend: {
             position: 'bottom',
             labels: {
-              color: '#D6DCD9',
+              color: '#D4D4D8',
               padding: 14,
               font: { family: 'Inter', size: 12 },
             },
@@ -121,7 +122,7 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {[1, 2, 3, 4, 5, 6].map((n) => (
-          <div key={n} className="h-28 bg-[#191E20] border border-[#2A3134] rounded-xl animate-pulse" />
+          <div key={n} className="h-28 bg-[#171719] border border-[#292929] rounded-xl animate-pulse" />
         ))}
       </div>
     );
@@ -176,7 +177,7 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
             <SpotlightCard
               featured={idx === 4}
               className={`border rounded-xl transition-colors ${
-                idx === 4 ? 'border-[#C7F36B]/45' : 'border-[#2A3134] hover:border-[#424B4F]'
+                idx === 4 ? 'border-[#E50914]/50' : 'border-[#292929] hover:border-[#3F3F46]'
               }`}
             >
               <button
@@ -184,15 +185,15 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
                 onClick={() => onNavigateTab(item.tab)}
                 className="w-full text-left p-5 cursor-pointer"
               >
-                <div className="text-xs font-medium text-[#9DA5A8]">{item.label}</div>
+                <div className="text-xs font-medium text-[#A1A1AA]">{item.label}</div>
                 <div
                   className={`font-mono text-3xl font-bold mt-2 tabular-nums ${
-                    idx === 4 ? 'text-[#C7F36B]' : 'text-[#F2F2EC]'
+                    idx === 4 ? 'text-[#E50914]' : 'text-[#F5F5F5]'
                   }`}
                 >
                   {item.node}
                 </div>
-                <div className="text-xs text-[#7E888B] mt-1.5 tabular-nums">{item.sub}</div>
+                <div className="text-xs text-[#71717A] mt-1.5 tabular-nums">{item.sub}</div>
               </button>
             </SpotlightCard>
           </StaggerItem>
@@ -200,58 +201,79 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
       </StaggerGrid>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 fg-surface-card border border-[#2A3134] rounded-xl p-6">
-          <div className="flex items-center justify-between gap-4 mb-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <div className="lg:col-span-8 fg-surface-card border border-[#292929] rounded-xl p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
             <div>
-              <h2 className="font-display text-xl font-bold uppercase text-[#F2F2EC]">
+              <h2 className="font-display text-xl font-bold uppercase text-[#F5F5F5]">
                 Monthly Revenue
               </h2>
-              <p className="text-xs text-[#9DA5A8]">Completed payments over the last 6 months</p>
+              <p className="text-xs text-[#A1A1AA]">Completed payments over the last 6 months</p>
             </div>
-            <span className="font-mono text-sm font-semibold text-[#C7F36B] tabular-nums">
+            <span className="font-mono text-sm font-semibold text-[#E50914] tabular-nums">
               <AnimatedCurrency value={m.yearlyRevenue} currency={currency} /> YTD
             </span>
           </div>
-          {revenueChartConfig && <ChartCanvas config={revenueChartConfig} heightClass="h-64" />}
+          {revenueChartConfig && <ChartCanvas config={revenueChartConfig} heightClass="h-56 sm:h-64" />}
         </div>
 
-        <div className="lg:col-span-4 fg-surface-card border border-[#2A3134] rounded-xl p-6">
-          <div className="mb-5">
-            <h2 className="font-display text-xl font-bold uppercase text-[#F2F2EC]">
+        <div className="lg:col-span-4 fg-surface-card border border-[#292929] rounded-xl p-4 sm:p-6">
+          <div className="mb-4 sm:mb-5">
+            <h2 className="font-display text-xl font-bold uppercase text-[#F5F5F5]">
               Active Plans Split
             </h2>
-            <p className="text-xs text-[#9DA5A8]">Active subscriptions by tier</p>
+            <p className="text-xs text-[#A1A1AA]">Active subscriptions by tier</p>
           </div>
-          {planChartConfig && <ChartCanvas config={planChartConfig} heightClass="h-64" />}
+          {planChartConfig && <ChartCanvas config={planChartConfig} heightClass="h-56 sm:h-64" />}
         </div>
       </div>
 
       {/* Recent Activity Tables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#2A3134] flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold uppercase text-[#F2F2EC]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+        <div className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#292929] flex items-center justify-between">
+            <h2 className="font-display text-xl font-bold uppercase text-[#F5F5F5]">
               Recent Registrations
             </h2>
             <button
               type="button"
               onClick={() => onNavigateTab('members')}
-              className="text-xs font-semibold text-[#C7F36B] hover:text-[#D5F883] cursor-pointer"
+              className="text-xs font-semibold text-[#E50914] hover:text-[#FF252F] py-1 cursor-pointer"
             >
               View All
             </button>
           </div>
-          <div className="overflow-x-auto">
+
+          <div className="sm:hidden divide-y divide-[#292929]/70">
+            {data.recentRegistrations.map((r: any) => (
+              <div key={r.id} className="p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <MemberAvatar name={r.full_name} photoUrl={r.photo_url} size="sm" />
+                  <div className="min-w-0">
+                    <div className="font-medium text-sm text-[#F5F5F5] truncate">{r.full_name}</div>
+                    <div className="text-xs text-[#A1A1AA] font-mono">{r.member_code}</div>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-xs font-medium text-[#D4D4D8]">{r.status}</div>
+                  <div className="text-[11px] text-[#A1A1AA] font-mono tabular-nums mt-0.5">
+                    {formatShortDate(r.created_at.slice(0, 10))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="text-xs text-[#9DA5A8] border-b border-[#2A3134]">
+              <thead className="text-xs text-[#A1A1AA] border-b border-[#292929]">
                 <tr>
                   <th className="py-3 px-4 font-medium">Member</th>
                   <th className="py-3 px-4 font-medium">Status</th>
                   <th className="py-3 px-4 font-medium text-right">Joined</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2A3134]/70">
+              <tbody className="divide-y divide-[#292929]/70">
                 {data.recentRegistrations.map((r: any, idx: number) => (
                   <motion.tr
                     key={r.id}
@@ -262,14 +284,19 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
                       delay: Math.min(idx * 0.035, 0.25),
                       ease: FG_EASE,
                     }}
-                    className="hover:bg-[#1F2528]/60 transition-colors"
+                    className="hover:bg-[#1C1C1F]/70 transition-colors"
                   >
                     <td className="py-3 px-4">
-                      <div className="font-medium text-[#F2F2EC]">{r.full_name}</div>
-                      <div className="text-xs text-[#9DA5A8] font-mono">{r.member_code}</div>
+                      <div className="flex items-center gap-3">
+                        <MemberAvatar name={r.full_name} photoUrl={r.photo_url} size="sm" />
+                        <div className="min-w-0">
+                          <div className="font-medium text-[#F5F5F5] truncate">{r.full_name}</div>
+                          <div className="text-xs text-[#A1A1AA] font-mono">{r.member_code}</div>
+                        </div>
+                      </div>
                     </td>
-                    <td className="py-3 px-4 text-xs font-medium text-[#D6DCD9]">{r.status}</td>
-                    <td className="py-3 px-4 text-right text-xs text-[#9DA5A8] font-mono tabular-nums">
+                    <td className="py-3 px-4 text-xs font-medium text-[#D4D4D8]">{r.status}</td>
+                    <td className="py-3 px-4 text-right text-xs text-[#A1A1AA] font-mono tabular-nums">
                       {formatShortDate(r.created_at.slice(0, 10))}
                     </td>
                   </motion.tr>
@@ -279,22 +306,56 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
           </div>
         </div>
 
-        <div className="bg-[#191E20] border border-[#2A3134] rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#2A3134] flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold uppercase text-[#F2F2EC]">
+        <div className="bg-[#171719] border border-[#292929] rounded-xl overflow-hidden">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#292929] flex items-center justify-between">
+            <h2 className="font-display text-xl font-bold uppercase text-[#F5F5F5]">
               Recent Payments
             </h2>
             <button
               type="button"
               onClick={() => onNavigateTab('payments')}
-              className="text-xs font-semibold text-[#C7F36B] hover:text-[#D5F883] cursor-pointer"
+              className="text-xs font-semibold text-[#E50914] hover:text-[#FF252F] py-1 cursor-pointer"
             >
               View Ledger
             </button>
           </div>
-          <div className="overflow-x-auto">
+
+          <div className="sm:hidden divide-y divide-[#292929]/70">
+            {data.recentPayments.map((p: any) => (
+              <div key={p.id} className="p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <MemberAvatar
+                    name={p.member_name}
+                    photoUrl={p.member_photo_url}
+                    size="sm"
+                  />
+                  <div className="min-w-0">
+                    <div className="font-medium text-sm text-[#F5F5F5] truncate">{p.member_name}</div>
+                    <div className="text-[11px] text-[#A1A1AA] mt-0.5">
+                      {p.method} · {p.status}
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right shrink-0 space-y-1">
+                  <div className="font-mono text-sm font-semibold text-[#F5F5F5] tabular-nums">
+                    {formatCurrency(p.amount, currency)}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenReceipt(p.id)}
+                    className="inline-flex items-center gap-1 text-xs text-[#E50914] font-medium cursor-pointer"
+                  >
+                    <Receipt className="w-3.5 h-3.5" />
+                    Receipt
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="text-xs text-zinc-400 border-b border-zinc-800">
+              <thead className="text-xs text-[#A1A1AA] border-b border-[#292929]">
                 <tr>
                   <th className="py-3 px-4 font-medium">Member</th>
                   <th className="py-3 px-4 font-medium">Method</th>
@@ -302,7 +363,7 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
                   <th className="py-3 px-4 font-medium text-right">Receipt</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/70">
+              <tbody className="divide-y divide-[#292929]/70">
                 {data.recentPayments.map((p: any, idx: number) => (
                   <motion.tr
                     key={p.id}
@@ -313,23 +374,32 @@ export function AdminOverview({ currency, onOpenReceipt, onNavigateTab }: AdminO
                       delay: Math.min(idx * 0.035, 0.25),
                       ease: FG_EASE,
                     }}
-                    className="hover:bg-zinc-900/40 transition-colors"
+                    className="hover:bg-[#1C1C1F]/70 transition-colors"
                   >
                     <td className="py-3 px-4">
-                      <div className="font-medium text-white">{p.member_name}</div>
-                      <div className="text-xs text-zinc-400">{formatDateTime(p.paid_at)}</div>
+                      <div className="flex items-center gap-3">
+                        <MemberAvatar
+                          name={p.member_name}
+                          photoUrl={p.member_photo_url}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-medium text-[#F5F5F5] truncate">{p.member_name}</div>
+                          <div className="text-xs text-[#A1A1AA]">{formatDateTime(p.paid_at)}</div>
+                        </div>
+                      </div>
                     </td>
-                    <td className="py-3 px-4 text-xs text-zinc-300">
+                    <td className="py-3 px-4 text-xs text-[#D4D4D8]">
                       {p.method} · {p.status}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-medium text-white tabular-nums">
+                    <td className="py-3 px-4 text-right font-mono font-medium text-[#F5F5F5] tabular-nums">
                       {formatCurrency(p.amount, currency)}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
                         type="button"
                         onClick={() => onOpenReceipt(p.id)}
-                        className="inline-flex items-center gap-1 text-xs text-zinc-300 hover:text-white cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs text-[#D4D4D8] hover:text-[#E50914] cursor-pointer"
                       >
                         <Receipt className="w-3.5 h-3.5" />
                         View

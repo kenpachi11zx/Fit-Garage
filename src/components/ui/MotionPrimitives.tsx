@@ -24,7 +24,7 @@ export function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[2px] z-50 origin-left bg-[#C7F36B] pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2px] z-50 origin-left bg-[#E50914] pointer-events-none"
     />
   );
 }
@@ -231,33 +231,53 @@ export function WordReveal({
   delay?: number;
 }) {
   const prefersReduced = useReducedMotion();
-  const words = text.split(' ').filter(Boolean);
+  const lines = text.split('\n');
 
   if (prefersReduced) {
-    return <span className={className}>{text}</span>;
+    return (
+      <span className={className}>
+        {lines.map((line, lineIdx) => (
+          <span key={lineIdx} className="block">
+            {line}
+          </span>
+        ))}
+      </span>
+    );
   }
+
+  let wordCounter = 0;
 
   return (
     <span className={className}>
-      {words.map((word, idx) => (
-        <span
-          key={`${word}-${idx}`}
-          className="inline-block overflow-hidden align-bottom mr-[0.24em] last:mr-0"
-        >
-          <motion.span
-            initial={{ y: '105%', opacity: 0.01 }}
-            animate={{ y: '0%', opacity: 1 }}
-            transition={{
-              duration: 0.55,
-              delay: delay + idx * 0.045,
-              ease: FG_EASE,
-            }}
-            className="inline-block text-[#F2F2EC]"
-          >
-            {word}
-          </motion.span>
-        </span>
-      ))}
+      {lines.map((line, lineIdx) => {
+        const words = line.split(' ').filter(Boolean);
+        return (
+          <span key={`line-${lineIdx}`} className="block">
+            {words.map((word, idx) => {
+              const currentIdx = wordCounter++;
+              return (
+                <span
+                  key={`${word}-${lineIdx}-${idx}`}
+                  className="inline-block overflow-hidden align-bottom mr-[0.24em] last:mr-0"
+                >
+                  <motion.span
+                    initial={{ y: '105%', opacity: 0.01 }}
+                    animate={{ y: '0%', opacity: 1 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: delay + currentIdx * 0.045,
+                      ease: FG_EASE,
+                    }}
+                    className="inline-block text-[#F5F5F5]"
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              );
+            })}
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -332,10 +352,10 @@ export function ScrollIndicator({ targetId }: { targetId: string }) {
       onClick={handleScrollDown}
       style={prefersReduced ? undefined : { opacity }}
       aria-label="Scroll down to explore Fit Garage"
-      className="hidden sm:inline-flex items-center gap-3 text-xs tracking-wide text-[#9DA5A8] hover:text-[#F2F2EC] transition-colors cursor-pointer group"
+      className="hidden sm:inline-flex items-center gap-3 text-xs tracking-wide text-[#A1A1AA] hover:text-[#F5F5F5] transition-colors cursor-pointer group"
     >
-      <span className="relative w-[1px] h-9 bg-[#2A3134] overflow-hidden block">
-        <span className="fg-scroll-bead absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-transparent via-[#C7F36B] to-[#C7F36B]" />
+      <span className="relative w-[1px] h-9 bg-[#292929] overflow-hidden block">
+        <span className="fg-scroll-bead absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-transparent via-[#E50914] to-[#E50914]" />
       </span>
       <span className="font-medium">Scroll to explore</span>
     </motion.button>
@@ -584,7 +604,7 @@ export function StickyStackCard({
           <motion.div
             aria-hidden="true"
             style={{ opacity: dimOpacity }}
-            className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[#101314]"
+            className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[#090909]"
           />
         )}
       </motion.div>
